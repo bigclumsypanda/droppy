@@ -1,0 +1,35 @@
+# Pre-existing project/agent configuration — do not reformat.
+.agents
+.claude
+.pi
+AGENTS.md
+CLAUDE.md
+opencode.json
+opencode.jsonc
+.mcp.json
+
+# Generated / vendored.
+node_modules
+src/Views/Components/Vendor
+dist
+src-tauri/target
+src-tauri/gen
+voice-engines/omni-voice/.venv
+pnpm-lock.yaml
+coverage
+
+# Legal texts are hand-authored plain text with intentional line wrapping.
+LICENSE.txt
+THIRD_PARTY_NOTICES.txt
+
+# TypeScript/JavaScript is formatted by dprint (see dprint.json): Allman
+# declaration braces, 200-column code lines. Prettier keeps the remaining
+# file types (JSON, Markdown, CSS, YAML).
+*.ts
+*.tsx
+*.mts
+*.cts
+*.js
+*.jsx
+*.mjs
+*.cjs

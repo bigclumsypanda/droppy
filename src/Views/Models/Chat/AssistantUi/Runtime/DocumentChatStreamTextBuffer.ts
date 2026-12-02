@@ -1,0 +1,43 @@
+import type { ThreadAssistantMessagePart } from "@assistant-ui/react";
+
+import { ChatTextBounder } from "@/Application/Chat/Messages/ChatTextBounder";
+
+/**
+ * Deltas only append; the visible part is re-neutralized once per snapshot and only for parts that changed, so a long
+ * thought is never re-scanned per token.
+ */
+export class DocumentChatStreamTextBuffer
+{
+  private readonly rawText = new Map<number, string>();
+  private readonly staleParts = new Set<number>();
+
+  /** A new part starts after a boundary. */
+  append(parts: ThreadAssistantMessagePart[], type: "text" | "reasoning", delta: string): void
+  {
+    const lastIndex = parts.length - 1;
+
+    if (parts[lastIndex]?.type !== type) {
+      parts.push({ type, text: "" });
+      this.rawText.set(lastIndex + 1, delta);
+      this.staleParts.add(lastIndex + 1);
+
+      return;
+    }
+
+    this.rawText.set(lastIndex, `${this.rawText.get(lastIndex) ?? ""}${delta}`);
+    this.staleParts.add(lastIndex);
+  }
+
+  flush(parts: ThreadAssistantMessagePart[]): void
+  {
+    for (const index of this.staleParts) {
+      const part = parts[index];
+
+      if (part?.type === "text" || part?.type === "reasoning") {
+        parts[index] = { ...part, text: ChatTextBounder.neutralize(this.rawText.get(index) ?? "") };
+      }
+    }
+
+    this.staleParts.clear();
+  }
+}

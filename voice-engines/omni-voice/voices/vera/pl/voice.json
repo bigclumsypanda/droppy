@@ -1,0 +1,9 @@
+{
+  "language": "pl",
+  "moods": {
+    "neutral": {
+      "file": "neutral.wav",
+      "text": "W niedzielę rano spacerowaliśmy wzdłuż rzeki, rozmawialiśmy o książkach i starych przyjaciołach i wróciliśmy do domu tuż przed deszczem."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Droppy's GPU ear: Whisper (large-v3 and large-v3 turbo) on the GPU
+# (CUDA on Windows and Linux, Metal on macOS).
+[package]
+name = "droppy-whisper-ear"
+version = "0.1.0"
+edition = "2021"
+description = "Droppy's GPU ear: recognizes phrases with Whisper, asked over stdin"
+authors = ["Andrii Plaksin"]
+license = "MIT"
+publish = false
+
+[dependencies]
+tokenizers = "0.22"
+anyhow = "1"
+byteorder = "1.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# The versions the voice engine's dependency resolves to, so candle and its
+# CUDA kernels are built once for both engines.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+candle-core = { version = "0.9", features = ["cuda"] }
+candle-nn = { version = "0.9", features = ["cuda"] }
+candle-transformers = { version = "0.9", features = ["cuda"] }
+
+# A Mac's GPU is the Apple chip's, through Metal.
+[target.'cfg(target_os = "macos")'.dependencies]
+candle-core = { version = "0.9", features = ["metal"] }
+candle-nn = { version = "0.9", features = ["metal"] }
+candle-transformers = { version = "0.9", features = ["metal"] }

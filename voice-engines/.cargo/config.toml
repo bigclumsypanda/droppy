@@ -1,0 +1,4 @@
+# Build output goes next to the app's own, where every tool of the repository
+# already ignores it and where the app looks for the engines in development.
+[build]
+target-dir = "../src-tauri/target/voice-engines"

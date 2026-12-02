@@ -1,0 +1,40 @@
+node_modules
+dist
+src-tauri/target
+src-tauri/gen
+.pnpm-store
+coverage
+artifacts/
+feedbacks/
+
+
+# Logs
+*.log
+
+# Frontend env files: only non-secret VITE_ variables belong here.
+# Provider secrets are stored by the secure-storage (Tauri Stronghold) task.
+.env
+.env.*
+!.env.example
+
+# Local coding-agent MCP config (per-developer server URLs and tokens); never
+# commit real credentials here.
+.pi/mcp.json
+
+# Editor / OS
+.DS_Store
+.idea
+.openidea
+.vscode/*
+!.vscode/extensions.json
+
+
+# Agent worktrees (local only)
+.claude/worktrees/
+
+# The OmniVoice engine's Python environment (`pnpm voice:omni`)
+voice-engines/omni-voice/.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc

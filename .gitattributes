@@ -1,0 +1,5 @@
+# Markdown docs always keep LF
+*.md text eol=lf
+
+# Installer pictures are bytes, never text
+*.bmp binary

@@ -1,0 +1,69 @@
+{
+  "//": "Explicit, individually-justified exceptions to the check-module-size.mjs thresholds. `entries` covers the 700-line module cap (raised from 400 when the house style moved to Allman braces + blank-line-separated blocks, which adds roughly half again to a cohesive module's line count). `classEntries` covers the skill's 250-line per-class guideline. Every entry needs a real reason tied to the file's actual coupling, not a blanket grant. An entry that stops being true (the file/class shrinks under the cap, or gets split) must be deleted; the checker fails the build if a stale entry no longer matches an oversized module/class.",
+  "entries": [],
+  "classEntries": [
+    {
+      "path": "src/Views/Models/Voice/VoiceConversation.ts",
+      "className": "VoiceConversation",
+      "maxLines": 310,
+      "reason": "Cap raised 290 to 310: the user speaking over Droppy lowers its voice instead of cutting it, and a word that only stops (wait, stop) or Droppy's own voice coming back is told apart once the utterance ends. The voice's turn-taking: listening, speaking, cutting in, replaying, watching the screen and following the chat on screen are transitions of one state (running, cutIn, closing, replaying, watching, the ear and the agent's voice), each reading the others. The pieces with their own state are already apart (AgentVoice, VoiceEar, BargeInJudge, SpokenTurns, UtteranceOutbox, FollowedTurn, AgentActivity); the class only hands each the followed turn's signals, and splitting the transitions would thread the same flags through another interface.",
+      "owner": "voice"
+    },
+    {
+      "path": "src/Application/Persistence/Repositories/ProviderRepository.ts",
+      "className": "ProviderRepository",
+      "maxLines": 330,
+      "reason": "Provider profile/model repository: profile and model CRUD plus capability-verification invalidation and discovery-cache sync all share the same requireProfile/profileIdForModel guards, explicit-cascade semantics and transaction boundaries. Row decoding and SQL step building are already extracted into ProviderRowMapper/ProviderSqlSteps; a further split would duplicate the guarded-port surface across partial classes.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Chat/Persistence/ScopedChatSessionRegistry.ts",
+      "className": "ScopedChatSessionRegistry",
+      "maxLines": 320,
+      "reason": "Scope-aware session registry: scoped session rows plus the session read cache form one guarded boundary (every write revalidates scope membership before touching the cache). Archival row updates are already extracted into ScopedChatArchiver and envelopes into ScopedChatSessionCodec; a further split would thread the same two maps and persist path through another interface without separating concerns.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Chat/Persistence/ScopedChatStore.ts",
+      "className": "ScopedChatStore",
+      "maxLines": 295,
+      "reason": "Scope-aware chat store: session delegation plus message/turn persistence over one message cache. The streaming turn lifecycle (begin/update/append) shares the cache and the persist path with every read; extracting it would duplicate the cache invalidation surface across partial classes for no behavioral boundary. Cap raised 290 to 295: the enforced blank line around multi-line declarations added 2 lines with no logic change.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Persistence/Repositories/ChatRepository.ts",
+      "className": "ChatRepository",
+      "maxLines": 320,
+      "reason": "Chat repository: session/message/tool-event operations form one transaction boundary (commitMessage/updateMessage) plus their reads, and every method shares requireSession and the explicit-cascade delete. The project-scoped session list and the archive-flag update sit to the same guarded-port surface; archival row updates and scoped reads are already extracted as far as they go (ScopedChatArchiver/ScopedChatSessionCodec), and a further split would duplicate the guarded port across partial classes.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Persistence/Models/ProviderRowMapper.ts",
+      "className": "ProviderRowMapper",
+      "maxLines": 275,
+      "reason": "Provider row decoder: profile/model/cache-state mapping plus the capability-JSON parsers all decode the same provider_models schema and share the capability normalizers. Only slightly over the class guideline. Cap raised 270 to 275: the nested-ternary rewrite into named booleans plus if/else added 2 lines with no logic change.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Agents/Tools/DroppyToolExecutorFactory.ts",
+      "className": "DroppyToolExecutorFactory",
+      "maxLines": 310,
+      "reason": "One shared execution pipeline for chat and MCP tool calls (stale-context refusal, the refusal of a tool the user switched off, embedded-image token restore/elision, validation, cancellation, revision events, recording, the read mark before a handler) inside a single closure over the same hooks and per-call state. Splitting the steps would scatter that shared state across helpers and risk transport parity; only slightly over the guideline. Cap raised 285 to 310: each call's own place in the turn's lane (a stop of its own, ended in finally) and the answer of a call that gave way to the user, refused before its handler while giving way holds, whose wording lives in ToolGiveWay.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Mcp/Models/RemoteMcpManager.ts",
+      "className": "RemoteMcpManager",
+      "maxLines": 270,
+      "reason": "Owns the active project's MCP connection set: the request ticket, generation, serial work queue, runtimes and the binding/snapshot caches are read and written by activate, reconcile, renew (automatic reconnection) and teardown alike, so taking a connection into the set stays in one place. Reconciliation (McpServerReconciler), retry scheduling (McpServerRecovery), connecting (McpServerConnector) and binding (RemoteMcpRegistry) are already split out; only slightly over the class guideline.",
+      "owner": "core"
+    },
+    {
+      "path": "src/Application/Agents/Models/Observer.ts",
+      "className": "Observer",
+      "maxLines": 275,
+      "reason": "Observer mode's one state: the watched chat, its turns and grace, what the agent last saw, how it sees (frames, pace, recording on and on), the user's tuning and the voice it waits for are read by each other on every look. Sound, the announcement, the feed, the recording itself (desktop::recorder) and the settings are already apart; splitting the rest would thread the same chat and turn bookkeeping through another interface.",
+      "owner": "observer"
+    }
+  ]
+}

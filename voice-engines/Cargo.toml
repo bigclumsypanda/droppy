@@ -1,0 +1,15 @@
+# Droppy's speech engines for the GPU, each a program of its own.
+#
+# They are not part of the app's build. The models run on candle with CUDA,
+# which needs the CUDA toolkit and the MSVC build environment at compile time
+# and gigabytes of video memory at run time; kept apart, a machine without
+# either still builds and runs Droppy, a crash on the GPU cannot take the app
+# down, and ending an engine gives all its video memory back at once.
+#
+# Build them with `pnpm voice:build`; the app starts one when its model is chosen.
+[workspace]
+resolver = "2"
+members = ["onnx-engine", "whisper-ear"]
+
+[profile.release]
+opt-level = 3

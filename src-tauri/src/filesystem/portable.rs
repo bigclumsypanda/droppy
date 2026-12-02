@@ -1,0 +1,56 @@
+use super::{random_temp_name, read_bytes_from_file, TEMP_NAME_ATTEMPTS};
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Write};
+use std::path::Path;
+
+fn open_read_file(path: &Path) -> io::Result<File> {
+    // No descriptor-relative open here; the caller already authorized an absolute path through the guard.
+    OpenOptions::new().read(true).open(path)
+}
+
+pub(super) fn read_binary_file(path: &Path, max_bytes: Option<u64>) -> io::Result<(Vec<u8>, u64)> {
+    let file = open_read_file(path)?;
+    read_bytes_from_file(file, max_bytes)
+}
+
+pub(super) fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "target path has no parent"))?;
+    // Like Unix/Windows: do not recreate a vanished parent directory.
+    if !parent.is_dir() {
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!(
+                "target parent directory does not exist: {}",
+                parent.display()
+            ),
+        ));
+    }
+    for _ in 0..TEMP_NAME_ATTEMPTS {
+        let temp = parent.join(random_temp_name()?);
+        let mut file = match OpenOptions::new().write(true).create_new(true).open(&temp) {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        };
+        let result = (|| {
+            file.write_all(data)?;
+            file.sync_all()?;
+            drop(file);
+            fs::rename(&temp, path)
+        })();
+        if result.is_err() {
+            let _ = fs::remove_file(&temp);
+        }
+        return result;
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "could not allocate a unique temporary file name",
+    ))
+}
+
+pub(super) fn ensure_directory(path: &Path) -> io::Result<()> {
+    fs::create_dir_all(path)
+}

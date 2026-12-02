@@ -1,0 +1,25 @@
+# Cargo reads this file only when it runs inside `src-tauri` (as `tauri dev`, `tauri build` and the
+# `test:rust` / `check:rust` scripts do), so every build of the app sees the same settings: a different
+# linker would change every build script's fingerprint and rebuild the dependencies each time.
+
+# macOS only: what cargo runs (the app under `pnpm dev`, the tests) is signed with the local "Droppy Development"
+# certificate first, so the keychain and Privacy & Security keep knowing a rebuilt Droppy
+# (`scripts/macos-dev-run.sh`; `scripts/macos-dev-certificate.sh` makes the certificate once). Windows and Linux
+# run what they build, as before.
+[target.'cfg(target_os = "macos")']
+runner = "../scripts/macos-dev-run.sh"
+
+# Windows: LLVM's linker, shipped with the toolchain, links the app several times faster than MSVC's
+# `link.exe` (an incremental dev build of the app went from 17 s to 7 s). Linux already uses it by default.
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+rustflags = ["-C", "target-feature=+avx,+avx2,+fma,+f16c"]
+
+# x86-64: the vector instructions every processor of the last decade has (Intel since 2013, AMD since 2015, and
+# all that Windows 11 runs on). candle chooses its fast kernels when it is compiled, not when it runs, so without
+# them the model that writes chat titles (`titles`) ran two to three times slower.
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "target-feature=+avx,+avx2,+fma,+f16c"]
+
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "target-feature=+avx,+avx2,+fma,+f16c"]

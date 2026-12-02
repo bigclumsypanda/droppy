@@ -1,0 +1,115 @@
+{
+  "title": "Set up Droppy",
+  "steps": {
+    "label": "Setup steps",
+    "optional": "Optional",
+    "done": "Done",
+    "access": "Permissions",
+    "listening": "Ears",
+    "speaking": "Voice",
+    "look": "Look",
+    "ai": "Brain"
+  },
+  "access": {
+    "title": "Let Droppy hear, see and help",
+    "description": "macOS asks you to allow each of these once, in System Settings → Privacy & Security. Droppy works without them, but the parts that need them stay off.",
+    "allGranted": "Everything is allowed. Droppy can hear you, see your screen and work in other apps.",
+    "missing_one": "{{count}} permission is still off. Allow it here, or skip and do it later.",
+    "missing_other": "{{count}} permissions are still off. Allow them here, or skip and do it later.",
+    "granted": "Allowed",
+    "allow": "Allow",
+    "openSettings": "Open System Settings",
+    "restartHint": "Turned on screen recording and it still shows as off? macOS gives Droppy the screen once it starts again.",
+    "restart": "Restart Droppy",
+    "items": {
+      "microphone": {
+        "title": "Microphone",
+        "description": "So Droppy hears what you say."
+      },
+      "screenRecording": {
+        "title": "Screen & system audio recording",
+        "description": "So Droppy sees the window it works in, watches your screen with you and hears what your computer plays."
+      },
+      "accessibility": {
+        "title": "Accessibility",
+        "description": "So Droppy can click, type and press buttons in other apps when you ask it to."
+      },
+      "inputMonitoring": {
+        "title": "Input monitoring",
+        "description": "So a double tap of a key calls Droppy from any app, and Droppy stops the moment you take the mouse back."
+      }
+    }
+  },
+  "listening": {
+    "title": "Give Droppy ears",
+    "description": "Droppy hears you on this computer, so what you say stays here. The recommended model is light and quick."
+  },
+  "speaking": {
+    "title": "Give Droppy a voice",
+    "description": "Droppy speaks on this computer too. Pick a voice: an installed one says hello as soon as you choose it."
+  },
+  "voice": {
+    "listening": "Listening",
+    "listeningHint": "Turns what you say into text.",
+    "speaking": "Speaking",
+    "speakingHint": "Reads Droppy's answers aloud.",
+    "recommended": "Recommended",
+    "installed": "Installed",
+    "sizeMb": "{{size}} MB",
+    "sizeGb": "{{size}} GB",
+    "gpu": "On the GPU",
+    "runsOn": "Runs on",
+    "computer": "This computer",
+    "computerCpu": "{{name}}, {{memory}} of memory",
+    "computerCard": "{{name}}, {{memory}}",
+    "computerBuiltIn": "{{name}}, integrated graphics",
+    "voices": "Voices",
+    "install": "Install · {{size}}",
+    "load": "Load",
+    "status": {
+      "engine": "Setting up the engine for the GPU…",
+      "download": "Downloading…",
+      "failed": "Something did not load. Try again, or pick another model.",
+      "blocked": "This copy of Droppy cannot run this model. Pick another one.",
+      "listening": {
+        "choose": "Install it to go on, with the small model that names your chats. You can change it later on the Listening page.",
+        "load": "Getting Droppy's ears ready…",
+        "ready": "Droppy can hear you."
+      },
+      "speaking": {
+        "choose": "Install it to go on. You can change it later on the Speaking page.",
+        "load": "Getting Droppy's voice ready…",
+        "ready": "Droppy can speak. Press Droppy to hear its voice again."
+      }
+    },
+    "runsOnHint": "The CPU or a GPU."
+  },
+  "look": {
+    "title": "Make Droppy yours",
+    "description": "A body, colors and something to wear. Droppy's page keeps all of it for later."
+  },
+  "ai": {
+    "title": "Choose how Droppy thinks",
+    "description": "Either Droppy's own agent on a model you connect with an API key, or a coding agent already on this computer, through ACP. You can change it any time with the ACP switch beside Listening.",
+    "way": "How Droppy thinks",
+    "own": {
+      "title": "An AI model with an API key",
+      "description": "Droppy's own agent, on a hosted service, an OpenAI-compatible endpoint or a model running on this computer."
+    },
+    "acp": {
+      "title": "An agent on this computer",
+      "description": "Claude Code, Codex, OpenCode and other ACP agents you already use, signed in through their own programs."
+    }
+  },
+  "actions": {
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "finish": "Start talking"
+  },
+  "again": {
+    "title": "First-run setup",
+    "description": "Droppy's voice, its look and an AI model, step by step.",
+    "run": "Run setup again"
+  }
+}

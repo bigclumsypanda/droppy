@@ -1,0 +1,9 @@
+{
+  "language": "es",
+  "moods": {
+    "neutral": {
+      "file": "neutral.wav",
+      "text": "El domingo por la mañana caminamos junto al río, hablamos de libros y de viejos amigos, y volvimos a casa justo antes de la lluvia."
+    }
+  }
+}

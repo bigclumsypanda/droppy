@@ -1,0 +1,189 @@
+[package]
+name = "droppy"
+# Bundle version is a plain release on purpose: Windows MSI (WiX) rejects a
+# non-numeric pre-release identifier such as `0.1.0-alpha.1`, and one version
+# string everywhere keeps the macOS and Linux bundles consistent too. The
+# product stage (Alpha) is shown in the UI via
+# `src/Shared/Lib/Config/AppVersionStage.ts`. Keep this version,
+# `package.json` and `tauri.conf.json` in sync.
+version = "0.1.0"
+description = "Droppy — a local, voice-first desktop assistant"
+license = "GPL-3.0-or-later"
+authors = ["Andrii Plaksin"]
+edition = "2021"
+# Minimum supported toolchain. The toolchain itself is pinned in
+# `/rust-toolchain.toml`.
+rust-version = "1.88.0"
+
+# Droppy is a desktop app, so the library is only linked into `main.rs` and the
+# tests. Tauri's template also builds a `staticlib` and a `cdylib`, which only
+# the iOS and Android shells link: on every build that wrote a 2.4 GB static
+# archive and linked a second binary. Add them back if a mobile target comes.
+[lib]
+name = "droppy_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+argon2 = { package = "rust-argon2", version = "3" }
+# Base64 transport for native byte uploads (PNG saves and layered assets).
+# JSON number arrays amplify every byte ~4x; base64 keeps the IPC payload
+# close to the file size.
+base64 = "0.23"
+getrandom = "0.4"
+iota_stronghold = "2"
+libc = "0.2"
+rfd = "0.17"
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+url = "2"
+# The sqlx line tauri-plugin-sql is built on, so the app shares its pool types.
+sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio", "json"] }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-stronghold = "2"
+# Pinned to the version `iota_stronghold` uses; exposes the snapshot
+# encryption work-factor knob so a high-entropy vault key skips the very slow
+# scrypt strengthening (see `security/vault.rs`).
+stronghold_engine = "=2.0.1"
+log = "0.4"
+# Canonical renderer. `resvg` and its parser are pinned together so
+# the compatibility gate and raster output cannot drift onto different engine
+# versions. System fonts and raster images are opt-in at runtime below. The
+# pinned crates do not expose a `no_net` feature; render.rs installs a
+# resolver that accepts inline data and rejects every string URL instead.
+resvg = { version = "=0.48.1", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
+usvg = { version = "=0.48.1", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
+zeroize = "1"
+
+tauri-plugin-http = "2.6.0"
+# Native clipboard read access for composer image paste. The webview
+# clipboard (WebKitGTK on Linux/Wayland in particular) does not reliably expose
+# copied bitmaps to `ClipboardEvent`, so paste falls back to reading the system
+# clipboard image through the `clipboard-manager:allow-read-image` permission.
+tauri-plugin-clipboard-manager = "2"
+# Debug-only UI automation bridge for the `tauri-test` MCP server
+# (screenshots, DOM snapshots, clicks/typing, IPC inspection). Registered in
+# lib.rs under cfg(debug_assertions) only, so release builds are unaffected.
+tauri-plugin-mcp-bridge = "0.13"
+
+# Self-update from the public GitHub releases (`commands/update.rs`). Packages
+# are verified against the minisign key in `tauri.conf.json` before install;
+# the plugin's IPC commands are not granted to the webview.
+tauri-plugin-updater = "2"
+# "Delete" on Home moves a closed project file to the operating system's trash
+# (`project_db.trash`), so a mistaken delete can be taken back there.
+trash = "5.2.9"
+# The agent's work in a folder: .gitignore-aware walks, globs, regex search, commands and local MCP servers.
+ignore = "0.4"
+globset = "0.4"
+regex = "1"
+which = "8"
+tokio = { version = "1", features = ["process", "io-util", "time", "sync", "macros", "rt-multi-thread"] }
+# "Notify me when done" for a chat turn.
+tauri-plugin-notification = "2"
+# Esc stops the agent while it drives the desktop (`overlay`), registered from Rust only.
+tauri-plugin-global-shortcut = "2"
+# Local speech (`speech/`): recognition, voice activity and synthesis run on
+# this machine through sherpa-onnx (prebuilt static libraries, no cmake):
+# Whisper and Parakeet recognizers, Silero VAD and the Supertonic voice model.
+sherpa-onnx = "2.0.3"
+# Unpacking the speech model archives (`.tar.bz2` sherpa-onnx releases).
+tar = "0.4"
+bzip2 = "0.6"
+# Audio and video files the agent reads (`media/`): their sound decoded in Rust on every system (MP3, AAC, FLAC,
+# Vorbis, Opus, ALAC, PCM in MP4/MOV, MKV/WebM, Ogg, WAV, AIFF, CAF), their pictures by the system's own decoders.
+symphonia = { version = "0.6.1", default-features = false, features = ["all", "opt-simd"] }
+symphonia-opus = "0.1.3"
+# The small language model that writes chat titles on the CPU (`titles`): candle's CPU kernels and
+# Hugging Face's tokenizer, its regular expressions in Rust (no C library to build).
+candle-core = "0.9.2"
+candle-nn = "0.9.2"
+candle-transformers = "0.9.2"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+rayon = "1"
+
+# OS credential store for the Stronghold vault password. `keyring`'s default
+# (no backend feature) is a non-persistent mock: the password would be
+# regenerated on every launch, making the encrypted snapshot permanently
+# unreadable. Each desktop platform must select its native persistent backend.
+# Stays on keyring 3: version 4 rebuilds every backend as a separate credential
+# store, and the vault password must keep resolving to the entry 0.1.x wrote.
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+# Native traffic-light chrome: the setup hook hides the system buttons
+# through the public `standardWindowButton:`/`setHidden:` API so the web
+# title bar can draw its own (aligned with the logo, and grayed while the
+# window is inactive instead of vanishing).
+objc2-app-kit = { version = "0.3", features = ["std", "NSButton", "NSPasteboard", "NSView", "NSWindow"] }
+# The desktop on macOS (`desktop::macos`, `system::*::macos`): windows from the
+# window server, keys heard through an event tap, controls through the
+# Accessibility API and text on pictures through Vision.
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-application-services = "0.3"
+objc2-vision = "0.3"
+# Keyboard layouts are asked on the main thread (`desktop::macos::layouts`).
+dispatch2 = "0.3"
+# Observer mode hearing the computer's sound (`sound::macos`): ScreenCaptureKit's
+# audio, its sample buffers read through Core Media.
+block2 = "0.6"
+objc2-screen-capture-kit = { version = "0.3", features = ["SCStream", "SCShareableContent", "block2", "dispatch2", "objc2-core-media"] }
+objc2-core-media = { version = "0.3", features = ["CMSampleBuffer", "CMFormatDescription", "CMBlockBuffer", "CMTime", "objc2-core-audio-types"] }
+objc2-core-audio-types = "0.3"
+# The pictures of a video file the agent reads (`media::video::macos`) and the
+# microphone permission (`system::permissions::macos`).
+objc2-av-foundation = { version = "0.3", features = ["AVAsset", "AVCaptureDevice", "AVAssetImageGenerator", "AVAssetTrack", "AVMediaFormat", "AVTime", "block2", "objc2-core-graphics", "objc2-core-media"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+# The desktop on Windows (`desktop::windows`): its windows and their controls
+# through UI Automation and Win32, and the text on windows that draw their own
+# controls through Windows.Media.Ocr. `windows` matches uiautomation's.
+uiautomation = "0.25"
+# Starting with the system (`system::login`): the user's Run key.
+windows-registry = "0.6"
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Win32_Media_Audio", "Storage_Streams", "Win32_Foundation", "Win32_Graphics_DXCore", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi", "Win32_Graphics_Gdi", "Win32_Media_MediaFoundation", "Win32_Globalization", "Win32_Security", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_HiDpi", "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
+windows-core = "0.62"
+
+# The agent's hands on the user's desktop, shared by every system that has a
+# `desktop` platform: the mouse and keys, pictures of the screen and the
+# numbers drawn on them.
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+enigo = "0.6"
+# Text pasted into a window through the clipboard (`screen_keys` with via "paste"), the user's clipboard given back after.
+arboard = "3"
+xcap = "0.9"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+# Release builds: cross-crate optimization and one codegen unit for a smaller,
+# faster binary; the symbol table is not shipped. Thin LTO keeps most of the
+# size win of full LTO at a fraction of the link time, which is what the
+# single-threaded final link on CI runners (Windows especially) pays for.
+# Dev builds are lightly optimized: opening a large project parses and validates
+# every frame's SVG, which unoptimized takes ~4x longer than in a release.
+# Dependencies (XML and JSON parsing, resvg) get full optimization.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+# Line tables keep file and line in a backtrace through a dependency; their full
+# debug info (types, locals), optimized away at this level anyway, is most of
+# what the linker reads and writes on every build.
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

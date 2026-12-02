@@ -1,0 +1,26 @@
+import { EXPERIMENTAL_FEATURES } from "../Config/ExperimentalFeatures";
+import type { ExperimentalFeaturesPreference } from "../Interfaces/ExperimentalFeaturesPreference";
+import type { ExperimentalFeatureId } from "../Types/ExperimentalFeatureId";
+
+/** Reads the live snapshot on every call, so a tool bound before a toggle notices its experiment was switched off. */
+export class ExperimentalFeatureGate
+{
+  private readonly snapshot: () => ExperimentalFeaturesPreference;
+
+  constructor(snapshot: () => ExperimentalFeaturesPreference)
+  {
+    this.snapshot = snapshot;
+  }
+
+  static defaults(): ExperimentalFeatureGate
+  {
+    return new ExperimentalFeatureGate(() => ({}));
+  }
+
+  isEnabled(id: ExperimentalFeatureId): boolean
+  {
+    const feature = EXPERIMENTAL_FEATURES.find((candidate) => candidate.id === id);
+
+    return this.snapshot()[id] ?? feature?.defaultEnabled ?? false;
+  }
+}

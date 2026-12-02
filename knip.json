@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "src/Views/Components/Vendor/**": ["files", "exports", "types", "nsExports", "nsTypes"]
+  },
+  "ignore": ["public/audio/**"],
+  "ignoreBinaries": ["cmake", "uv"]
+}

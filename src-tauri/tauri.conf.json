@@ -1,0 +1,115 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Droppy",
+  "version": "0.1.0",
+  "identifier": "app.droppy.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev:web",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Droppy",
+        "width": 1200,
+        "height": 760,
+        "visible": false,
+        "minWidth": 800,
+        "minHeight": 600,
+        "maximizable": true,
+        "resizable": true,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "backgroundThrottling": "disabled"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": ["'self'"],
+        "script-src": ["'self'", "'wasm-unsafe-eval'"],
+        "style-src": ["'self'"],
+        "img-src": ["'self'", "data:", "blob:"],
+        "media-src": ["'self'", "blob:"],
+        "font-src": ["'self'", "data:"],
+        "connect-src": ["'self'", "ipc:", "http://ipc.localhost"],
+        "object-src": ["'none'"],
+        "base-uri": ["'none'"],
+        "frame-src": ["droppyframe:", "http://droppyframe.localhost"],
+        "frame-ancestors": ["'none'"],
+        "form-action": ["'none'"]
+      },
+      "devCsp": {
+        "default-src": ["'self'"],
+        "script-src": ["'self'", "'wasm-unsafe-eval'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:", "blob:"],
+        "media-src": ["'self'", "blob:"],
+        "font-src": ["'self'", "data:"],
+        "connect-src": [
+          "'self'",
+          "ipc:",
+          "http://ipc.localhost",
+          "http://localhost:1420",
+          "ws://localhost:1420",
+          "ws://localhost:1421"
+        ],
+        "object-src": ["'none'"],
+        "base-uri": ["'none'"],
+        "frame-src": ["droppyframe:", "http://droppyframe.localhost"],
+        "frame-ancestors": ["'none'"],
+        "form-action": ["'none'"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "publisher": "Andrii Plaksin",
+    "copyright": "Copyright © 2026 Andrii Plaksin. Licensed under GPL-3.0-or-later.",
+    "homepage": "https://github.com/bigclumsypanda/droppy",
+    "category": "Productivity",
+    "shortDescription": "A voice-first desktop assistant",
+    "longDescription": "Droppy is a local, voice-first desktop assistant by Andrii Plaksin: a companion that talks with you, shows things on a whiteboard, works with the files of a folder you choose and can use your computer, with the AI model of your choice.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "https://timestamp.digicert.com",
+      "signCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File ../scripts/sign-windows.ps1 %1",
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp",
+        "installerHooks": "installer/hooks.nsh"
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "resources": ["../LICENSE.txt", "../THIRD_PARTY_NOTICES.txt"]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg3RjY5MTVEOTA4QTc2ODMKUldTRGRvcVFYWkgyaCtoRy9rRzZSdkhqdmViRkh2WVhOR2ZBSFlaRFNXZVU4NHh3WmRaNXBQc2oK",
+      "endpoints": [
+        "https://github.com/bigclumsypanda/droppy/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

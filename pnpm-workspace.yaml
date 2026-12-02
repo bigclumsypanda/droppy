@@ -1,0 +1,22 @@
+allowBuilds:
+  "@google/genai": false
+  dprint: true
+  edgedriver: false
+  esbuild: true
+  geckodriver: false
+  protobufjs: false
+  unrs-resolver: true
+# pnpm workspace + build-script approval.
+#
+# esbuild (Vite/Vitest) and unrs-resolver (eslint-plugin-import-x) ship native
+# helpers that need their install scripts to run. No other dependency may run
+# postinstall scripts.
+onlyBuiltDependencies:
+  - dprint
+  - esbuild
+  - unrs-resolver
+# sonner: the module no longer injects its stylesheet as a runtime `<style>`
+# (no nonce, so the release CSP drops and reports it); the app bundles
+# `sonner/dist/styles.css` instead (`Views/Components/Ui/sonner.tsx`).
+patchedDependencies:
+  sonner@2.0.8: patches/sonner@2.0.8.patch

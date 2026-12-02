@@ -1,0 +1,9 @@
+{
+  "language": "zh",
+  "moods": {
+    "neutral": {
+      "file": "neutral.wav",
+      "text": "星期天早上，我们沿着河边散步，聊了聊书和老朋友，在下雨之前回到了家。"
+    }
+  }
+}

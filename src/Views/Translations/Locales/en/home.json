@@ -1,0 +1,134 @@
+{
+  "title": "Welcome back",
+  "searchLabel": "Search documents",
+  "searchPlaceholder": "Search projects…",
+  "clearSearch": "Clear search",
+  "actionsLabel": "Workspace actions",
+  "openProject": "Open project",
+  "dropUnsupported": "Unsupported dropped files: {{names}}.",
+  "dropFailed": "The dropped file could not be opened.",
+  "searchResults": "Search results",
+  "searching": "Searching…",
+  "lastEdited": "Edited {{date}}",
+  "notEdited": "Not edited yet",
+  "openNow": "Open now",
+  "storyUnknown": "Open it once to see what it holds",
+  "dateUnavailable": "Last edit date unavailable",
+  "open": "Open",
+  "reveal": "Show in Explorer",
+  "remove": "Remove",
+  "unavailableRecents": "Unavailable recents",
+  "unavailableRecentsDetail": "Droppy can no longer find these files where they were. Remove them from the list, or put the file back and reopen Home.",
+  "projects": "Projects",
+  "newProject": "New project",
+  "tour": "Take the tour",
+  "projectName": "Project name",
+  "projectNamePlaceholder": "e.g. The lighthouse keeper",
+  "projectCreateDetail": "A project keeps its chats and files together. Every change is saved as you make it.",
+  "createProject": "Create project",
+  "cancel": "Cancel",
+  "revealFailed": "Could not reveal {{name}} in its folder.",
+  "openFailed": "Could not open {{name}}. The file was left in the index.",
+  "removed": "{{name}} was removed from recents.",
+  "removeFailed": "Could not remove {{name}} from recents.",
+  "removeConfirmTitle": "Remove from recent projects?",
+  "removeConfirmDetail": "{{name}} will disappear from this list. The project file will remain on your device.",
+  "removeConfirm": "Remove project",
+  "projectOpenFailed": "Could not open project {{name}}.",
+  "projectCreated": "Project {{name}} was created.",
+  "projectCreateFailed": "Could not create the project.",
+  "noProjects": "No projects yet",
+  "noProjectsDetail": "Create a project for a subject you are learning: its chats and files stay together.",
+  "noResults": "No matching documents",
+  "noResultsDetail": "Nothing in the local index matches “{{query}}”.",
+  "indexUnavailable": "The local index is unavailable. Your project files are safe; search and recents will return when storage is ready.",
+  "untitledProject": "Untitled project",
+  "footer": {
+    "copyright": "© {{year}} {{holder}}",
+    "license": "License"
+  },
+  "rail": {
+    "label": "Home sections",
+    "projects": "Projects",
+    "providers": "AI providers",
+    "skills": "Skills",
+    "servers": "MCP servers",
+    "settings": "Settings",
+    "about": "About"
+  },
+  "overview": {
+    "label": "Overview",
+    "projects": "Projects",
+    "projectsDetail": "Recent project files",
+    "model": "Chat model",
+    "firstModel": "First enabled model",
+    "noModel": "Not set",
+    "modelDetail": "{{providers}} · {{models}}",
+    "providerCount_one": "{{count}} provider",
+    "providerCount_other": "{{count}} providers",
+    "modelCount_one": "{{count}} model",
+    "modelCount_other": "{{count}} models",
+    "addProvider": "Add a provider to chat",
+    "servers": "MCP servers",
+    "onByDefault_one": "{{count}} on by default",
+    "onByDefault_other": "{{count}} on by default",
+    "on": "On",
+    "off": "Off"
+  },
+  "shell": {
+    "pages": {
+      "providers": {
+        "title": "AI providers",
+        "description": "Connect model providers and choose which models the assistant can use."
+      },
+      "project": {
+        "title": "Project",
+        "description": "Its name and what it is about."
+      },
+      "agent": {
+        "title": "Agent",
+        "description": "How the assistant works in this project: instructions sent every turn, skills, remote MCP servers and what it currently sees."
+      },
+      "skills": {
+        "title": "Skills",
+        "description": "Reusable instructions every project can switch on; the assistant loads one when it is relevant."
+      },
+      "mcpServers": {
+        "title": "MCP servers",
+        "description": "Remote MCP servers whose tools the assistant may call; each project chooses which ones it uses."
+      },
+      "files": {
+        "title": "Files",
+        "description": "Pictures and documents kept inside the project. Drop, paste or add them, or mention them in chat."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "How Droppy looks and starts: its theme, colors and zoom, and starting with the system."
+      },
+      "about": {
+        "title": "About Droppy",
+        "description": "A voice companion for learning: talk a subject through, and it answers aloud and shows schemes, charts and quizzes. Speech runs on this computer."
+      }
+    }
+  },
+  "fileCount_one": "{{count}} file",
+  "fileCount_other": "{{count}} files",
+  "projectActions": "Actions for {{name}}",
+  "rename": "Rename…",
+  "saveCopy": "Save a copy…",
+  "removeFromRecents": "Remove from recents",
+  "delete": "Delete…",
+  "fileNotFound": "File not found",
+  "filesAndSize": "{{files}}, {{size}}",
+  "renameTitle": "Rename project",
+  "renameDetail": "Only the project's name changes; its file, {{file}}, keeps its name.",
+  "renameConfirm": "Rename",
+  "renamed": "Renamed to {{name}}.",
+  "renameFailed": "The project could not be renamed: {{reason}}",
+  "deleteConfirmTitle": "Delete {{name}}?",
+  "deleteConfirmDetail": "{{file}} moves to the system trash. Undo in Droppy can't bring it back, but you can restore it from the trash.",
+  "deleteConfirm": "Move to trash",
+  "deleted": "{{name}} was moved to the trash.",
+  "deleteFailed": "The project could not be deleted: {{reason}}",
+  "closeFailed": "The project could not be closed."
+}

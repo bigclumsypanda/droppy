@@ -1,0 +1,9 @@
+{
+  "language": "tr",
+  "moods": {
+    "neutral": {
+      "file": "neutral.wav",
+      "text": "Pazar sabahı nehir boyunca yürüdük, kitaplardan ve eski dostlardan konuştuk ve yağmurdan hemen önce eve döndük."
+    }
+  }
+}

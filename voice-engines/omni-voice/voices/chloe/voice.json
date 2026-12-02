@@ -1,0 +1,45 @@
+{
+  "language": "en",
+  "moods": {
+    "neutral": {
+      "file": "neutral.wav",
+      "text": "Five successors of Columbkill slept in peace around their holy Founder, and a sixth, equal in learning and sanctity to any who preceded him, received the remains of King Egfrid from the hands of his conquerors."
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "Oh, that's wonderful news! I'm really glad it worked out for you, you did a great job."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "Wow, this is amazing! I can't believe it, let's try it again right now!"
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "I'm so sorry to hear that. It's a hard thing, and it's okay to feel this way."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "No, that is not okay. I told you twice already, and you still did it anyway."
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "That's enough! Stop it right now, I am done with this nonsense!"
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "Wait, did you hear that? Something is moving out there, I really don't like this."
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "Shh, come closer, I'll tell you a secret, but nobody else can know."
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "Ugh, that is gross. Please take it away, I can't even look at it."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "I'm so tired today. Let's just sit here quietly for a while, okay?"
+    }
+  }
+}

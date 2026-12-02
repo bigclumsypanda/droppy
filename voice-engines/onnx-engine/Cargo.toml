@@ -1,0 +1,22 @@
+# Droppy's DirectML engine: sherpa-onnx's models (Parakeet, Whisper, Supertonic)
+# on any GPU Windows drives, AMD's, NVIDIA's or Intel's, through
+# ONNX Runtime's DirectML. It links the sherpa-onnx build that
+# `scripts/build-sherpa-directml.mjs` makes (`SHERPA_ONNX_LIB_DIR`), and runs
+# with its three DLLs beside it.
+[package]
+name = "droppy-onnx-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Droppy's DirectML engine: sherpa-onnx's speech models on the GPU, asked over stdin"
+authors = ["Andrii Plaksin"]
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# DirectML is Windows only; elsewhere the program only says so.
+[target.'cfg(windows)'.dependencies]
+sherpa-onnx = { version = "=2.0.3", default-features = false, features = ["shared"] }

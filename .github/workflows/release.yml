@@ -1,0 +1,363 @@
+name: release
+
+# Pushing a version tag (v0.2.0) builds Droppy for macOS and Windows and
+# publishes the installers as a release of this repository. Versions stay
+# plain numbers (Windows installers reject pre-release suffixes); the product
+# stage from src/Shared/Lib/Config/AppVersionStage.ts ("Beta") goes into the
+# release title and the installer file names instead.
+# The release is created as a draft first and only goes public once every
+# platform uploaded its files, so a failed build never ships a partial release.
+#
+# A release can also be (re)built by hand: Actions → release → Run workflow,
+# with the tag and the platforms to build. Files of platforms left out stay
+# in the draft, so a single failed platform is rebuilt without the others.
+#
+# Required secrets: TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD — the minisign key whose public half is
+# plugins.updater.pubkey in tauri.conf.json. Installed copies only accept
+# update packages signed with it, so it is never optional once the updater is
+# on (bundle.createUpdaterArtifacts: true). While it is off, releases ship
+# installers only and no update manifest.
+# The release is written with the workflow's own GITHUB_TOKEN. Installed copies
+# read the update manifest from this repository's latest release, so the
+# repository must be public for them to see updates.
+# Optional secrets: Windows/Apple code signing; each
+# platform ships unsigned (or ad-hoc signed on macOS) when its secrets are absent.
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "app-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build, for example v0.1.0
+        required: true
+        type: string
+      platforms:
+        description: Platforms to build, comma-separated
+        required: true
+        default: Windows,macOS
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RELEASE_REPO: ${{ github.repository }}
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  quality:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 11.15.1
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - run: pnpm release:verify --tag "$RELEASE_TAG"
+
+  create-release:
+    needs: quality
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+      matrix: ${{ steps.platforms.outputs.matrix }}
+      asset-pattern: ${{ steps.naming.outputs.asset-pattern }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Name the release after the version and product stage
+        id: naming
+        env:
+          TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          VERSION=${TAG#app-}
+          VERSION=${VERSION#v}
+          STAGE=$(sed -n 's/^export const APP_VERSION_STAGE = "\(.*\)";$/\1/p' src/Shared/Lib/Config/AppVersionStage.ts)
+          if [ -n "$STAGE" ]; then
+            echo "title=Droppy $VERSION $STAGE" >> "$GITHUB_OUTPUT"
+            echo "asset-pattern=[name]_[version]_${STAGE}_[arch][setup][ext]" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=Droppy $VERSION" >> "$GITHUB_OUTPUT"
+            echo "asset-pattern=[name]_[version]_[arch][setup][ext]" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Choose the platforms to build
+        id: platforms
+        env:
+          SELECTED: ${{ inputs.platforms || 'Windows,macOS' }}
+        run: |
+          # Windows ships the NSIS installer only: it installs per user
+          # without elevation, and one installer keeps the download simple.
+          ALL='[
+            {"os": "windows-latest", "platform": "Windows", "args": "--bundles nsis"},
+            {"os": "macos-latest", "platform": "macOS", "args": ""}
+          ]'
+          MATRIX=$(jq -c --arg selected "$SELECTED" '
+            ($selected | ascii_downcase | gsub(" "; "") | split(",")) as $wanted
+            | {include: [.[] | select((.platform | ascii_downcase) as $name | $wanted | index($name))]}
+          ' <<< "$ALL")
+          if [ "$(jq '.include | length' <<< "$MATRIX")" = "0" ]; then
+            echo "::error::No known platform in '$SELECTED' (use Windows, macOS)."
+            exit 1
+          fi
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+      - name: Read release notes from the tag message
+        env:
+          TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          NOTES=$(git tag -l --format='%(contents)' "$TAG")
+          if [ -z "$NOTES" ] || [ "$(git cat-file -t "$TAG")" != "tag" ]; then
+            NOTES="Installers for Windows and macOS are attached below. See the README for installation and first-launch notes."
+          fi
+          printf '%s\n' "$NOTES" > release-notes.md
+
+      - name: Create or reuse the draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ env.RELEASE_TAG }}
+          TITLE: ${{ steps.naming.outputs.title }}
+        run: |
+          if gh api "repos/$RELEASE_REPO/releases/tags/$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG is already published in $RELEASE_REPO."
+            exit 1
+          fi
+          # A re-run picks up the draft its previous attempt left behind.
+          ID=$(gh api --paginate "repos/$RELEASE_REPO/releases" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | head -n 1)
+          if [ -z "$ID" ]; then
+            ID=$(gh api -X POST "repos/$RELEASE_REPO/releases" \
+              -f tag_name="$TAG" \
+              -f name="$TITLE" \
+              -F body=@release-notes.md \
+              -F draft=true \
+              --jq .id)
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: create-release
+    permissions:
+      contents: write
+    env:
+      # Secrets cannot be read in step conditions, so their presence is
+      # exposed as plain flags.
+      HAS_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE != '' }}
+      HAS_WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+    strategy:
+      # Each platform finishes on its own, so "Re-run failed jobs" rebuilds
+      # only the one that broke.
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.create-release.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 11.15.1
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Import Apple Developer certificate
+        if: matrix.platform == 'macOS' && env.HAS_APPLE_CERTIFICATE == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          echo "$APPLE_CERTIFICATE" | base64 --decode > certificate.p12
+          security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security set-keychain-settings -t 3600 -u build.keychain
+          security import certificate.p12 -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" build.keychain
+          CERT_ID=$(security find-identity -v -p codesigning build.keychain | grep "Developer ID Application" | awk -F'"' '{print $2}' | head -n 1)
+          if [ -z "$CERT_ID" ]; then
+            echo "::error::No Developer ID Application identity found in the imported certificate."
+            exit 1
+          fi
+          rm certificate.p12
+          {
+            echo "APPLE_SIGNING_IDENTITY=$CERT_ID"
+            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_ID=$APPLE_ID"
+            echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+          } >> "$GITHUB_ENV"
+
+      - name: Prepare Windows signing
+        if: matrix.platform == 'Windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: bash
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          WINDOWS_CERTIFICATE_THUMBPRINT: ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }}
+        run: |
+          {
+            echo "WINDOWS_CERTIFICATE=$WINDOWS_CERTIFICATE"
+            echo "WINDOWS_CERTIFICATE_PASSWORD=$WINDOWS_CERTIFICATE_PASSWORD"
+            if [ -n "$WINDOWS_CERTIFICATE_THUMBPRINT" ]; then
+              echo "WINDOWS_CERTIFICATE_THUMBPRINT=$WINDOWS_CERTIFICATE_THUMBPRINT"
+            fi
+          } >> "$GITHUB_ENV"
+
+      # Signing variables are exported only by the preparation steps above:
+      # the bundler treats a variable that exists but is empty
+      # as a signing request, so an absent secret must leave it undefined.
+      - name: Verify release inputs
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm release:verify --tag "${{ env.RELEASE_TAG }}" --platform "${{ matrix.platform }}" --check-signing
+
+      # The bundler signs every update package (installer + .sig) with the
+      # updater key. The update manifest is written once all platforms are in,
+      # by the publish job, so parallel builds never race on it.
+      - name: Build and upload to the draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.create-release.outputs.id }}
+          assetNamePattern: ${{ needs.create-release.outputs.asset-pattern }}
+          tauriScript: pnpm
+          args: ${{ matrix.args }}
+          includeUpdaterJson: false
+
+      - name: Verify Windows signatures
+        if: matrix.platform == 'Windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: pwsh
+        run: |
+          $artifacts = Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe, *.msi
+          if ($artifacts.Count -eq 0) {
+            Write-Error "No Windows installer artifacts found."
+            exit 1
+          }
+          $signtool = Get-Command signtool.exe -ErrorAction Stop
+          foreach ($artifact in $artifacts) {
+            & $signtool.Source verify /pa /v $artifact.FullName
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Unsigned artifact: $($artifact.FullName)"
+              exit 1
+            }
+          }
+
+      - name: Validate macOS notarization
+        if: matrix.platform == 'macOS' && env.APPLE_SIGNING_IDENTITY != ''
+        run: |
+          DMG=$(find src-tauri/target/release/bundle/dmg -name '*.dmg' | head -n 1)
+          if [ -z "$DMG" ]; then
+            echo "::error::No macOS DMG artifact found."
+            exit 1
+          fi
+          xcrun stapler validate "$DMG"
+
+  publish:
+    needs: [create-release, build]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      # This job only runs the release scripts; without pnpm installed the
+      # automatic package-manager cache would fail the step.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Add the update manifest, checksums and notices, then publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.id }}
+        run: |
+          # Replaces an asset of the same name, so a re-run can finish the job.
+          upload() {
+            NAME=$(basename "$1")
+            EXISTING=$(gh api --paginate "repos/$RELEASE_REPO/releases/$RELEASE_ID/assets" --jq ".[] | select(.name == \"$NAME\") | .id")
+            if [ -n "$EXISTING" ]; then
+              gh api -X DELETE "repos/$RELEASE_REPO/releases/assets/$EXISTING"
+            fi
+            curl --fail --silent --show-error -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@$1" \
+              "https://uploads.github.com/repos/$RELEASE_REPO/releases/$RELEASE_ID/assets?name=$NAME" > /dev/null
+          }
+
+          mkdir -p extra-assets downloaded
+          cp THIRD_PARTY_NOTICES.txt extra-assets/
+          for file in extra-assets/*; do
+            upload "$file"
+          done
+
+          gh api --paginate "repos/$RELEASE_REPO/releases/$RELEASE_ID/assets" --jq '.[] | "\(.id) \(.name)"' |
+            while read -r ASSET_ID NAME; do
+              if [ "$NAME" = "SHA256SUMS" ]; then
+                continue
+              fi
+              gh api -H "Accept: application/octet-stream" "repos/$RELEASE_REPO/releases/assets/$ASSET_ID" > "downloaded/$NAME"
+            done
+
+          # The update manifest installed copies poll. Written only after every
+          # package verified against plugins.updater.pubkey; the release notes
+          # become the "What's new" text shown in the app.
+          # Skipped while the updater is off (no signing key yet).
+          if jq -e '.bundle.createUpdaterArtifacts == true' src-tauri/tauri.conf.json > /dev/null; then
+            gh api "repos/$RELEASE_REPO/releases/$RELEASE_ID" --jq .body > release-notes.md
+            node scripts/write-updater-manifest.mjs downloaded --tag "$RELEASE_TAG" --notes release-notes.md
+            upload downloaded/latest.json
+          fi
+
+          # Checksums cover every file the release offers, across all platforms.
+          node scripts/write-checksums.mjs downloaded
+          upload downloaded/SHA256SUMS
+
+          # Betas are the current product, so every release becomes "Latest".
+          gh api -X PATCH "repos/$RELEASE_REPO/releases/$RELEASE_ID" -F draft=false -f make_latest=true > /dev/null

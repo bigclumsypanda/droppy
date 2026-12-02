@@ -1,0 +1,1553 @@
+@import "tailwindcss" source("./");
+@import "tw-animate-css";
+@import "tw-shimmer";
+/* Variable 100–900, Latin and Cyrillic, bundled locally. */
+@import "@fontsource-variable/onest";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * A color set is ten numbers:
+ *
+ *   --tone-h, --tone-c    the accent: buttons, selection, focus, the companion's body
+ *   --night-h, --night-c  the dark theme's surfaces (and the light theme's text)
+ *   --day-h, --day-c      the light theme's surfaces (and the dark theme's text)
+ *   --lift                how far the dark theme's surfaces stand above black
+ *   --flow-h, --glow-h    the companion's flowing light and its warm rim
+ *   --light-c             how strong those two lights are
+ *
+ * `--night-c` and `--day-c` are factors on the tints below (1 is Iris's own); `--lift` raises every dark surface,
+ * and muted text and the error red follow it so every pair keeps its contrast (`theme-audit.test.ts`). A dark ground
+ * may lean toward a hue, never take one.
+ */
+:root,
+[data-palette="iris"] {
+  --tone-h: 286;
+  --tone-c: 0.2;
+  --night-h: 286;
+  --night-c: 1;
+  --day-h: 286;
+  --day-c: 1;
+  --lift: 0;
+  --flow-h: 205;
+  --glow-h: 350;
+  --light-c: 0.12;
+}
+
+/* After JetBrains' own dark and light: neutral grays with a faint cool cast (#1E1F22, #2B2D30, #F7F8FA) and one royal blue (#3574F0). */
+[data-palette="sapphire"] {
+  --tone-h: 262;
+  --tone-c: 0.2;
+  --night-h: 265;
+  --night-c: 0.5;
+  --day-h: 265;
+  --day-c: 0.8;
+  --lift: 0.075;
+  --flow-h: 215;
+  --glow-h: 300;
+  --light-c: 0.11;
+}
+
+/* After One Dark and One Light (Atom's, the most installed theme family): a slate ground (#282C34) and a soft sky blue (#61AFEF), green and purple beside it. */
+[data-palette="onedark"] {
+  --tone-h: 248;
+  --tone-c: 0.16;
+  --night-h: 264;
+  --night-c: 1.3;
+  --day-h: 264;
+  --day-c: 0.4;
+  --lift: 0.1;
+  --flow-h: 135;
+  --glow-h: 320;
+  --light-c: 0.11;
+}
+
+/* After Catppuccin Mocha and Latte: a blue-violet ground (#1E1E2E, #EFF1F5) and pastel mauve (#CBA6F7), sapphire and flamingo beside it. */
+[data-palette="catppuccin"] {
+  --tone-h: 302;
+  --tone-c: 0.17;
+  --night-h: 284;
+  --night-c: 2.5;
+  --day-h: 265;
+  --day-c: 1.2;
+  --lift: 0.078;
+  --flow-h: 225;
+  --glow-h: 20;
+  --light-c: 0.1;
+}
+
+/* After Gruvbox dark and light: a warm charcoal (#282828), cream paper and text (#FBF1C7, #EBDBB2) and its orange (#FE8019), yellow and aqua beside it. */
+[data-palette="gruvbox"] {
+  --tone-h: 62;
+  --tone-c: 0.17;
+  --night-h: 55;
+  --night-c: 0.6;
+  --day-h: 92;
+  --day-c: 5;
+  --lift: 0.1;
+  --flow-h: 85;
+  --glow-h: 140;
+  --light-c: 0.13;
+}
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.985 calc(0.005 * var(--day-c)) var(--day-h));
+  --foreground: oklch(0.18 0.02 var(--night-h));
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 var(--night-h));
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 var(--night-h));
+  --primary: oklch(0.5 var(--tone-c) var(--tone-h));
+  --primary-foreground: oklch(0.99 0.005 var(--tone-h));
+  --secondary: oklch(0.955 calc(0.012 * var(--day-c)) var(--day-h));
+  --secondary-foreground: oklch(0.26 0.04 var(--night-h));
+  --muted: oklch(0.962 calc(0.008 * var(--day-c)) var(--day-h));
+  /* Secondary text a step darker than shadcn's default (0.556): it read washed out on white. */
+  --muted-foreground: oklch(0.47 0.02 var(--night-h));
+  --accent: oklch(0.95 calc(var(--tone-c) * 0.13) var(--tone-h));
+  --accent-foreground: oklch(0.26 calc(var(--tone-c) * 0.4) var(--tone-h));
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.48 0.13 155);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.45 0.13 60);
+  --warning-foreground: oklch(0.985 0 0);
+  --info: oklch(0.48 0.15 250);
+  --info-foreground: oklch(0.985 0 0);
+  --border: oklch(0.915 calc(0.01 * var(--day-c)) var(--day-h));
+  --input: oklch(0.895 calc(0.012 * var(--day-c)) var(--day-h));
+  --ring: oklch(0.62 calc(var(--tone-c) * 0.8) var(--tone-h));
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  /* 4px; every rounded-* steps from it. */
+  --radius: 0.25rem;
+  --voice: oklch(0.55 var(--tone-c) var(--tone-h));
+  --voice-flow: oklch(0.74 var(--light-c) var(--flow-h));
+  --voice-glow: oklch(0.8 calc(var(--light-c) * 0.92) var(--glow-h));
+  /* Lit by its own shader, so not overridden under `.dark`: the lighter dark-theme accents would wash it out. */
+  --companion-core: oklch(0.55 var(--tone-c) var(--tone-h));
+  --companion-flow: oklch(0.74 var(--light-c) var(--flow-h));
+  --companion-glow: oklch(0.8 calc(var(--light-c) * 0.92) var(--glow-h));
+  --sidebar: oklch(0.972 calc(0.008 * var(--day-c)) var(--day-h));
+  --sidebar-foreground: oklch(0.18 0.02 var(--night-h));
+  --sidebar-primary: oklch(0.5 var(--tone-c) var(--tone-h));
+  --sidebar-primary-foreground: oklch(0.99 0.005 var(--tone-h));
+  --sidebar-accent: oklch(0.94 calc(var(--tone-c) * 0.14) var(--tone-h));
+  --sidebar-accent-foreground: oklch(0.26 calc(var(--tone-c) * 0.4) var(--tone-h));
+  --sidebar-border: oklch(0.915 calc(0.01 * var(--day-c)) var(--day-h));
+  --sidebar-ring: oklch(0.62 calc(var(--tone-c) * 0.8) var(--tone-h));
+  /* Glass for what floats above the content; see `.droppy-glass`. */
+  --glass-fill: 72%;
+  --glass-fill-dense: 86%;
+  --glass-edge: oklch(1 0 0 / 70%);
+  --glass-shadow: oklch(0.3 0.06 var(--night-h) / 16%);
+  /* Artwork is authored for a white canvas: not overridden under `.dark`. */
+  --artboard: oklch(1 0 0);
+  --artboard-grid: oklch(0.9 0 0);
+  --thumbnail-placeholder: oklch(0.86 0 0);
+  --thumbnail-placeholder-foreground: oklch(0.55 0 0);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(calc(0.165 + var(--lift)) calc(0.012 * var(--night-c)) var(--night-h));
+  --foreground: oklch(0.97 calc(0.006 * var(--day-c)) var(--day-h));
+  --card: oklch(calc(0.21 + var(--lift)) calc(0.014 * var(--night-c)) var(--night-h));
+  --card-foreground: oklch(0.97 calc(0.006 * var(--day-c)) var(--day-h));
+  --popover: oklch(calc(0.225 + var(--lift)) calc(0.016 * var(--night-c)) var(--night-h));
+  --popover-foreground: oklch(0.97 calc(0.006 * var(--day-c)) var(--day-h));
+  --primary: oklch(0.74 calc(var(--tone-c) * 0.75) var(--tone-h));
+  --primary-foreground: oklch(0.17 0.03 var(--tone-h));
+  --secondary: oklch(calc(0.275 + var(--lift)) calc(0.018 * var(--night-c)) var(--night-h));
+  --secondary-foreground: oklch(0.97 calc(0.006 * var(--day-c)) var(--day-h));
+  --muted: oklch(calc(0.265 + var(--lift)) calc(0.014 * var(--night-c)) var(--night-h));
+  /* Rises with the surfaces, so it reads on a raised card or a hovered row as it does on Iris's. */
+  --muted-foreground: oklch(calc(0.72 + var(--lift) * 0.75) 0.02 var(--day-h));
+  --accent: oklch(calc(0.3 + var(--lift)) calc(var(--tone-c) * 0.22) var(--tone-h));
+  --accent-foreground: oklch(0.97 0.01 var(--tone-h));
+  /* Sinks a little as the surfaces rise: a solid fill is this red at 60% over the background, and white must still read on it. */
+  --destructive: oklch(calc(0.68 - var(--lift) * 0.12) 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.72 0.14 155);
+  --success-foreground: oklch(0.15 0.03 155);
+  --warning: oklch(0.78 0.13 75);
+  --warning-foreground: oklch(0.2 0.04 75);
+  --info: oklch(0.72 0.14 245);
+  --info-foreground: oklch(0.15 0.03 245);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.62 calc(var(--tone-c) * 0.7) var(--tone-h));
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --voice: oklch(0.7 calc(var(--tone-c) * 0.8) var(--tone-h));
+  --voice-flow: oklch(0.78 var(--light-c) var(--flow-h));
+  --voice-glow: oklch(0.82 calc(var(--light-c) * 0.85) var(--glow-h));
+  --sidebar: oklch(calc(0.195 + var(--lift)) calc(0.014 * var(--night-c)) var(--night-h));
+  --sidebar-foreground: oklch(0.97 calc(0.006 * var(--day-c)) var(--day-h));
+  --sidebar-primary: oklch(0.74 calc(var(--tone-c) * 0.75) var(--tone-h));
+  --sidebar-primary-foreground: oklch(0.17 0.03 var(--tone-h));
+  --sidebar-accent: oklch(calc(0.29 + var(--lift)) calc(var(--tone-c) * 0.2) var(--tone-h));
+  --sidebar-accent-foreground: oklch(0.97 0.01 var(--tone-h));
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.62 calc(var(--tone-c) * 0.7) var(--tone-h));
+  /* Denser than in the light theme: what scrolls under dark glass is often white paper (a drawing, a chart). */
+  --glass-fill: 84%;
+  --glass-fill-dense: 92%;
+  --glass-edge: oklch(1 0 0 / 14%);
+  --glass-shadow: oklch(0 0 0 / 45%);
+  --thumbnail-placeholder: oklch(0.18 0 0);
+  --thumbnail-placeholder-foreground: oklch(0.56 0 0);
+}
+
+@theme inline {
+  /* Artwork text keeps its own font library (Domain/Text/Config/TextFonts). */
+  --font-sans:
+    "Onest Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Noto Color Emoji";
+  /* Windows has no ui-monospace: without its own fonts first, code fell back to Courier New. */
+  --font-mono:
+    "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono",
+    monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-thumbnail-placeholder: var(--thumbnail-placeholder);
+  --color-thumbnail-placeholder-foreground: var(--thumbnail-placeholder-foreground);
+  --color-voice: var(--voice);
+  --color-voice-flow: var(--voice-flow);
+  --color-voice-glow: var(--voice-glow);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 8px);
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /*
+   * The native window is transparent (tauri.conf.json), so html and body stay unpainted and the theme lives on #root.
+   * `html.windowed` (set by WindowTitleBar; index.html ships it pre-applied) rounds #root. On Windows the OS draws its
+   * own border and corners, so the app-drawn chrome is skipped there (`data-platform`).
+   */
+  html {
+    background-color: transparent;
+    /*
+     * The viewport never rubber-bands; inner panels keep their own bounce. `clip`, not `hidden`: `dvh` lags a native
+     * maximize by a frame, which painted a whole-window scrollbar, and a hidden viewport still scrolls from script.
+     */
+    overflow: clip;
+    overscroll-behavior: none;
+    /*
+    * Touch screens: a pinch must never zoom the whole interface (the canvas
+    * handles its own pinch), and a long press must not raise the system
+    * callout or flash a tap highlight. Panels still scroll with one finger.
+    */
+    touch-action: pan-x pan-y;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply text-foreground;
+
+    background-color: transparent;
+    overscroll-behavior: none;
+  }
+  #root {
+    background:
+      radial-gradient(
+        64rem 40rem at 0% 0%,
+        color-mix(in oklab, var(--voice) 9%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        56rem 38rem at 100% 100%,
+        color-mix(in oklab, var(--voice-flow) 8%, transparent),
+        transparent 72%
+      ),
+      var(--background);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--voice) 26%, transparent);
+  }
+  html.windowed:not([data-platform="windows"]) #root {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  /* The transparent window gets no native shadow: a hairline frame outlines it while windowed. */
+  html.windowed:not([data-platform="windows"]) #root::after {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+    border-radius: 12px;
+    content: "";
+    pointer-events: none;
+  }
+  /*
+   * Selection is opt-in: dragging across the chrome painted it blue. What the user typed and what the assistant
+   * answered opt back in below.
+   */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]),
+  .droppy-selectable,
+  .droppy-selectable * {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* Tailwind 4 leaves buttons at the default arrow. In the base layer, so a surface's own cursor utility still wins. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="menuitem"]:not([data-disabled]),
+  [role="menuitemcheckbox"]:not([data-disabled]),
+  [role="menuitemradio"]:not([data-disabled]),
+  [role="option"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="switch"]:not(:disabled),
+  [role="checkbox"]:not(:disabled),
+  [role="radio"]:not(:disabled),
+  [role="slider"],
+  [data-slot="slider"]:not([data-disabled]),
+  [role="treeitem"],
+  a[href],
+  summary,
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * The inspector's sections are sized for a narrow panel, so on a full page every text step moves up. Unlayered, so it
+ * wins over the utilities it remaps.
+ */
+.droppy-workspace-page :is(.text-xs, .md\:text-xs) {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.droppy-workspace-page .text-\[11px\] {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.droppy-workspace-page .text-\[10px\] {
+  font-size: 12px;
+}
+
+.droppy-checkerboard {
+  background-color: var(--artboard);
+  background-image:
+    linear-gradient(
+      45deg,
+      var(--artboard-grid) 25%,
+      transparent 25%,
+      transparent 75%,
+      var(--artboard-grid) 75%
+    ),
+    linear-gradient(
+      45deg,
+      var(--artboard-grid) 25%,
+      transparent 25%,
+      transparent 75%,
+      var(--artboard-grid) 75%
+    );
+  background-position:
+    0 0,
+    0.5rem 0.5rem;
+  background-size: 1rem 1rem;
+}
+
+/*
+ * WebKitGTK and WKWebView draw overlay scrollbars natively, and any `::-webkit-scrollbar` rule turns them into
+ * classic bars that reserve width, so the themed bar is drawn only where WebView2 reserves the space anyway
+ * (`ScrollbarStyle` sets `html[data-scrollbars="thin"]`). Pseudo-elements only: once `scrollbar-width` or
+ * `scrollbar-color` is set, Chromium ignores them and draws the platform bar. In `@layer base`, so a utility can
+ * override it (the vendored model picker hides its bar that way).
+ */
+@layer base {
+  html[data-scrollbars="thin"] *::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  html[data-scrollbars="thin"] *::-webkit-scrollbar-button {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
+  html[data-scrollbars="thin"] *::-webkit-scrollbar-track,
+  html[data-scrollbars="thin"] *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  html[data-scrollbars="thin"] *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 9999px;
+  }
+
+  html[data-scrollbars="thin"] *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  }
+}
+
+/* Without `@property` support the sweep stays still and only the halo pulses. */
+@property --droppy-composer-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.droppy-composer[data-running="true"] {
+  animation: droppy-composer-breathe 2.4s ease-in-out infinite;
+}
+
+/*
+ * `interpolate-size` lets the height flow between the content's and the surface's; where it is not supported the box
+ * changes size at once.
+ */
+.droppy-composer {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  transition:
+    border-color 150ms ease-out,
+    height 560ms cubic-bezier(0.3, 1.3, 0.4, 1),
+    border-radius 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-composer[data-voice="true"] {
+  height: 6.5rem;
+  border-radius: 2rem;
+}
+
+.droppy-composer-typing {
+  transform-origin: 50% 100%;
+  transition:
+    opacity 300ms ease-out,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-composer[data-voice="true"] .droppy-composer-typing {
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+}
+
+.droppy-wave {
+  pointer-events: none;
+}
+
+.droppy-wave[data-active="true"] {
+  pointer-events: auto;
+}
+
+.droppy-composer[data-voice="true"] {
+  transition:
+    border-color 300ms ease-out,
+    box-shadow 420ms ease-out,
+    height 560ms cubic-bezier(0.3, 1.3, 0.4, 1),
+    border-radius 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-composer[data-voice="true"]:is(:hover, :focus-within) {
+  border-color: color-mix(in oklab, var(--voice-flow) 55%, var(--border));
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--voice-flow) 12%, transparent),
+    0 14px 36px -16px color-mix(in oklab, var(--voice-flow) 60%, transparent);
+}
+
+.droppy-wave-type {
+  gap: 0;
+  transition:
+    background-color 300ms ease-out,
+    color 300ms ease-out,
+    gap 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-wave-type-label {
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease-out;
+}
+
+.droppy-wave:is(:hover, :focus-within) .droppy-wave-type {
+  gap: 0.4rem;
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+.droppy-wave:is(:hover, :focus-within) .droppy-wave-type-label {
+  max-width: 9rem;
+  opacity: 1;
+}
+
+.droppy-wave-words {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 260ms ease-out,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-wave[data-active="true"] .droppy-wave-words {
+  opacity: 1;
+  transform: none;
+  transition-delay: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-composer,
+  .droppy-composer[data-voice="true"],
+  .droppy-composer-typing,
+  .droppy-wave-words,
+  .droppy-wave-type,
+  .droppy-wave-type-label {
+    transition: none;
+  }
+}
+
+.droppy-composer[data-running="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--droppy-composer-angle),
+    transparent 0turn,
+    color-mix(in oklch, var(--foreground) 75%, transparent) 0.1turn,
+    transparent 0.25turn,
+    transparent 0.5turn,
+    color-mix(in oklch, var(--foreground) 35%, transparent) 0.6turn,
+    transparent 0.75turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: droppy-composer-orbit 2.4s linear infinite;
+}
+
+@keyframes droppy-composer-orbit {
+  to {
+    --droppy-composer-angle: 1turn;
+  }
+}
+
+@keyframes droppy-composer-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.05),
+      0 0 0 1px transparent,
+      0 0 14px -6px color-mix(in oklch, var(--foreground) 25%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.05),
+      0 0 0 1px color-mix(in oklch, var(--foreground) 6%, transparent),
+      0 0 28px -2px color-mix(in oklch, var(--foreground) 32%, transparent);
+  }
+}
+
+.droppy-caption-word {
+  opacity: 0;
+  filter: blur(4px);
+  color: var(--voice);
+  transition:
+    opacity 140ms ease-out,
+    filter 220ms ease-out,
+    color 900ms ease-out 160ms;
+}
+
+.droppy-caption-word[data-shown="true"] {
+  opacity: 1;
+  filter: none;
+  color: inherit;
+}
+
+.droppy-caption-still .droppy-caption-word {
+  color: inherit;
+  transition: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(droppy-whiteboard) {
+  animation: droppy-whiteboard-out 240ms ease-in both;
+}
+
+::view-transition-new(droppy-whiteboard) {
+  animation: droppy-whiteboard-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes droppy-whiteboard-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes droppy-whiteboard-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+
+/* `--droppy-exchange-tint` is registered, so the change to the listening color flows. */
+@property --droppy-exchange-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.droppy-exchange {
+  --droppy-exchange-tint: var(--voice);
+
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--droppy-exchange-tint) 10%, transparent),
+      color-mix(in oklab, var(--voice-flow) 5%, transparent) 42%,
+      transparent 78%
+    ),
+    var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--droppy-exchange-tint) 16%, var(--border)),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 28px -18px color-mix(in oklab, var(--droppy-exchange-tint) 45%, transparent);
+  transition: --droppy-exchange-tint 500ms ease-out;
+}
+
+.droppy-exchange[data-phase="listening"] {
+  --droppy-exchange-tint: var(--voice-flow);
+}
+
+.droppy-meter {
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  transition: color 400ms ease-out;
+}
+
+.droppy-meter[data-phase="listening"] {
+  color: var(--voice-flow);
+}
+
+.droppy-meter[data-phase="thinking"],
+.droppy-meter[data-phase="speaking"] {
+  color: var(--voice);
+}
+
+.droppy-meter > span {
+  transform: scaleY(0.2);
+  will-change: transform;
+}
+
+.droppy-composer-dock {
+  background: linear-gradient(
+    to bottom,
+    transparent calc(100% - 2.25rem),
+    var(--background) calc(100% - 1rem)
+  );
+}
+
+/* Only what floats above the content wears glass. Declared as components, so a surface's own utilities still win. */
+@layer components {
+  .droppy-glass {
+    background: color-mix(in oklab, var(--popover) var(--glass-fill), transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-edge),
+      inset 0 -1px 0 0 color-mix(in oklab, var(--glass-edge) 30%, transparent),
+      0 1px 2px oklch(0 0 0 / 6%),
+      0 14px 36px -14px var(--glass-shadow);
+  }
+
+  .droppy-glass-thick {
+    --glass-fill: 88%;
+  }
+
+  /* The system asks for less transparency: the glass stays, denser. */
+  @media (prefers-reduced-transparency: reduce) {
+    .droppy-glass {
+      --glass-fill: var(--glass-fill-dense);
+    }
+
+    .droppy-glass-thick {
+      --glass-fill: 94%;
+    }
+  }
+}
+
+.droppy-swatch {
+  /* From the swatch's own numbers: the derived tokens are resolved on the document, so they would show the set in use. */
+  --swatch-ground: oklch(0.985 calc(0.005 * var(--day-c)) var(--day-h));
+  background:
+    linear-gradient(
+      115deg,
+      transparent 60%,
+      oklch(0.55 var(--tone-c) var(--tone-h)) 60% 78%,
+      oklch(0.74 var(--light-c) var(--flow-h)) 78% 90%,
+      oklch(0.8 calc(var(--light-c) * 0.92) var(--glow-h)) 90%
+    ),
+    var(--swatch-ground);
+  box-shadow: inset 0 0 0 1px oklch(0.5 0 0 / 30%);
+}
+
+.dark .droppy-swatch {
+  --swatch-ground: oklch(calc(0.165 + var(--lift)) calc(0.012 * var(--night-c)) var(--night-h));
+}
+
+.droppy-ear {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--voice-glow) 55%, var(--foreground));
+  background:
+    radial-gradient(
+      120% 140% at 50% 0%,
+      color-mix(in oklab, var(--voice-glow) 16%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--voice) 26%, transparent),
+      color-mix(in oklab, var(--voice-flow) 14%, transparent) 70%,
+      color-mix(in oklab, var(--voice-glow) 10%, transparent)
+    ),
+    color-mix(in oklab, var(--card) 80%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--voice-flow) 30%, transparent),
+    inset 0 1px 0 0 oklch(1 0 0 / 10%),
+    0 10px 24px -14px color-mix(in oklab, var(--voice) 70%, transparent);
+  transition:
+    transform 200ms ease-out,
+    box-shadow 300ms ease-out,
+    color 300ms ease-out;
+}
+
+.droppy-ear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, oklch(1 0 0 / 14%) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.droppy-ear:hover {
+  transform: translateY(-1px);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--voice-flow) 50%, transparent),
+    inset 0 1px 0 0 oklch(1 0 0 / 14%),
+    0 14px 28px -14px color-mix(in oklab, var(--voice) 85%, transparent);
+}
+
+.droppy-ear:hover::before {
+  transform: translateX(120%);
+}
+
+.droppy-ear:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.droppy-ear[aria-pressed="true"] {
+  color: oklch(0.99 0 0);
+  background: linear-gradient(120deg, var(--voice), var(--voice-flow) 70%, var(--voice-glow) 130%);
+  animation: droppy-ear-halo 1.8s ease-out infinite;
+}
+
+.droppy-ear-bar {
+  width: 3px;
+  height: 4px;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+  transition: height 90ms linear;
+}
+
+.droppy-ear:hover:not([aria-pressed="true"]) .droppy-ear-bar {
+  animation: droppy-ear-breathe 1.1s ease-in-out infinite;
+}
+
+.droppy-ear:hover .droppy-ear-bar:nth-of-type(2),
+.droppy-ear:hover .droppy-ear-bar:nth-of-type(3) {
+  animation-delay: 150ms;
+}
+
+.droppy-ear[aria-pressed="true"] .droppy-ear-bar {
+  opacity: 0.9;
+}
+
+@keyframes droppy-ear-breathe {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+.droppy-load-indeterminate {
+  position: relative;
+}
+
+.droppy-load-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: inherit;
+  background: var(--primary);
+  animation: droppy-load-run 1.3s ease-in-out infinite;
+}
+
+@keyframes droppy-load-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-load-indeterminate::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}
+
+@keyframes droppy-ear-halo {
+  0% {
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 35%),
+      0 0 0 0 color-mix(in oklab, var(--voice-flow) 55%, transparent);
+  }
+  100% {
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 35%),
+      0 0 0 12px transparent;
+  }
+}
+
+.droppy-listen-dot {
+  animation: droppy-listen 1.2s ease-in-out infinite;
+}
+
+@keyframes droppy-listen {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.droppy-whiteboard-card {
+  animation: droppy-whiteboard-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.droppy-card-header {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--voice) 7%, transparent),
+    transparent 55%
+  );
+}
+
+@keyframes droppy-whiteboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+   ---break---
+   */
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+
+/*
+   ---break---
+   */
+
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+.droppy-selection-area {
+  border: 1px solid color-mix(in oklab, var(--primary) 60%, transparent);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* Syntax is colored through CodeMirror's `tok-*` classes, so no inline colors are drawn. */
+.droppy-code-editor .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--foreground);
+}
+
+.droppy-code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.droppy-code-editor:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+}
+
+.droppy-code-editor .cm-scroller {
+  font-family:
+    "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono",
+    monospace;
+  line-height: 1.6;
+}
+
+.droppy-code-editor .cm-content {
+  padding: 0.625rem 0.75rem;
+  caret-color: var(--foreground);
+}
+
+.droppy-code-editor .cm-cursor {
+  border-left-color: var(--foreground);
+}
+
+.droppy-code-editor .cm-selectionBackground,
+.droppy-code-editor .cm-editor.cm-focused .cm-selectionBackground,
+.droppy-code-editor .cm-content ::selection {
+  background: color-mix(in oklab, var(--ring) 35%, transparent) !important;
+}
+
+.droppy-code-editor .cm-selectionMatch {
+  background: color-mix(in oklab, var(--ring) 18%, transparent);
+}
+
+.droppy-code-editor .cm-placeholder {
+  color: var(--muted-foreground);
+}
+
+.droppy-code-editor .cm-panels {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.droppy-code-editor .cm-panels input,
+.droppy-code-editor .cm-panels button {
+  font: inherit;
+  font-size: 0.75rem;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+}
+
+.droppy-code-editor .tok-heading {
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.droppy-code-editor .tok-emphasis {
+  font-style: italic;
+}
+
+.droppy-code-editor .tok-strong {
+  font-weight: 650;
+}
+
+.droppy-code-editor .tok-link,
+.droppy-code-editor .tok-url {
+  color: oklch(0.68 0.13 240);
+  text-decoration: underline;
+}
+
+.droppy-code-editor .tok-keyword,
+.droppy-code-editor .tok-propertyName {
+  color: oklch(0.68 0.13 300);
+}
+
+.droppy-code-editor .tok-string {
+  color: oklch(0.7 0.12 150);
+}
+
+.droppy-code-editor .tok-number,
+.droppy-code-editor .tok-bool,
+.droppy-code-editor .tok-atom {
+  color: oklch(0.72 0.13 60);
+}
+
+.droppy-code-editor .tok-comment,
+.droppy-code-editor .tok-meta,
+.droppy-code-editor .tok-processingInstruction,
+.droppy-code-editor .tok-punctuation {
+  color: var(--muted-foreground);
+}
+
+.droppy-code-editor .tok-monospace {
+  color: oklch(0.7 0.1 200);
+}
+
+/* Anything animated across a whole screen costs the GPU every frame, so the glow is a still edge. */
+html.droppy-overlay,
+html.droppy-overlay body,
+html.droppy-overlay #root {
+  background: transparent !important;
+}
+
+.droppy-glow {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--voice) 45%, transparent),
+    inset 0 0 10px 0 color-mix(in oklab, var(--voice) 16%, transparent);
+}
+
+.droppy-marks {
+  animation: droppy-marks-in 0.25s ease-out;
+}
+
+@keyframes droppy-marks-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.droppy-mark-label {
+  background: oklch(0.2 0.01 280 / 0.82);
+  box-shadow: 0 2px 10px oklch(0 0 0 / 0.35);
+}
+
+.droppy-highlight {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--voice) 85%, transparent),
+    0 0 24px 6px color-mix(in oklab, var(--voice) 50%, transparent);
+  animation:
+    droppy-highlight-pulse 0.9s ease-in-out 3 alternate,
+    droppy-highlight-fade 3.6s ease-in forwards;
+}
+
+@keyframes droppy-highlight-pulse {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes droppy-highlight-fade {
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* Placed where it stands unless the page places it: in the components layer, so an `absolute` utility wins. */
+@layer components {
+  .droppy-bubble {
+    position: relative;
+  }
+}
+
+.droppy-bubble {
+  display: inline-flex;
+  align-items: center;
+  max-width: 8rem;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+  /* Which way it is tipped while lifted up and lowered: away from the head. */
+  --bubble-tilt: -8deg;
+  opacity: var(--bubble-opacity, 1);
+  transform-origin: 0% 100%;
+  /* Lifted up by the head and settled with a little overshoot, as a sign is raised. */
+  animation: droppy-bubble-in 460ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition:
+    opacity 260ms ease,
+    filter 260ms ease,
+    transform 260ms ease;
+}
+
+.droppy-bubble[data-leaving="swap"] {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-3px) scale(0.96);
+}
+
+/* Lowered away: as long as `AGENT_ACTIVITY_PACE.lowerMs`. */
+.droppy-bubble[data-leaving="away"] {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(9px) scale(0.6) rotate(var(--bubble-tilt));
+  transition-duration: 360ms;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
+}
+
+@keyframes droppy-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.5) rotate(var(--bubble-tilt));
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.droppy-bubble-caret {
+  position: absolute;
+  bottom: 0.1em;
+  width: 0.5em;
+  height: 0.95em;
+  margin-left: 0.1em;
+  background: currentColor;
+  animation: droppy-bubble-blink 0.7s steps(1) infinite;
+}
+
+@keyframes droppy-bubble-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.droppy-bubble-pixel {
+  --bubble-ink: #151018;
+  margin: 3px;
+  padding: 0.16rem 0.4rem;
+  background: #fff;
+  color: var(--bubble-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow:
+    0 -3px 0 var(--bubble-ink),
+    0 3px 0 var(--bubble-ink),
+    -3px 0 0 var(--bubble-ink),
+    3px 0 0 var(--bubble-ink);
+  filter: drop-shadow(3px 3px 0 color-mix(in oklab, var(--voice, #a78bfa) 60%, transparent));
+}
+
+.droppy-bubble-pixel::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  box-shadow:
+    9px 0px 0 #fff,
+    12px 0px 0 #fff,
+    15px 0px 0 #fff,
+    6px 0px 0 var(--bubble-ink),
+    18px 0px 0 var(--bubble-ink),
+    9px 3px 0 #fff,
+    12px 3px 0 #fff,
+    6px 3px 0 var(--bubble-ink),
+    15px 3px 0 var(--bubble-ink),
+    9px 6px 0 #fff,
+    6px 6px 0 var(--bubble-ink),
+    12px 6px 0 var(--bubble-ink),
+    6px 9px 0 var(--bubble-ink),
+    9px 9px 0 var(--bubble-ink);
+}
+
+.droppy-bubble-pixel[data-side="left"]::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.droppy-bubble[data-side="left"] {
+  --bubble-tilt: 8deg;
+  transform-origin: 100% 100%;
+}
+
+.droppy-bubble-soft {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.45);
+}
+
+.droppy-bubble-soft[data-side="left"],
+.droppy-bubble-glass[data-side="left"] {
+  border-bottom-right-radius: 0.25rem;
+  border-bottom-left-radius: 0.9rem;
+}
+
+.droppy-bubble-glass {
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  color: var(--foreground);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-bubble,
+  .droppy-bubble-caret {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Its width is fixed (the body's, by `--name-tag-width`), so no name changes its size. */
+@layer components {
+  .droppy-name-tag {
+    position: relative;
+  }
+}
+
+.droppy-name-tag {
+  --name-tag-bar: color-mix(in oklab, currentColor 70%, transparent);
+  --name-tag-track: color-mix(in oklab, currentColor 14%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  box-sizing: border-box;
+  width: var(--name-tag-width, 6.25rem);
+  padding: 0.16rem 0.3rem 0.22rem;
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  opacity: var(--name-tag-opacity, 1);
+  transform-origin: 50% 0%;
+  /* Hung on from above, swinging a little into place. */
+  animation: droppy-name-tag-in 520ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@keyframes droppy-name-tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.85) rotate(-4deg);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.droppy-name-tag[data-tone="warm"] {
+  --name-tag-bar: var(--warning);
+}
+
+.droppy-name-tag[data-tone="full"] {
+  --name-tag-bar: var(--destructive);
+}
+
+.droppy-name-tag-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.droppy-name-tag-track {
+  display: block;
+  flex: none;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--name-tag-track);
+}
+
+.droppy-name-tag-fill {
+  display: block;
+  width: var(--name-tag-fill, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--name-tag-bar);
+  transition:
+    width 500ms ease-out,
+    background-color 300ms ease;
+}
+
+/* The outline stands in the margin, so the footprint stays the width. */
+.droppy-name-tag-pixel {
+  --name-tag-ink: #151018;
+  --name-tag-paper: #fff;
+  --name-tag-bar: var(--name-tag-ink);
+  --name-tag-track: color-mix(in oklab, var(--name-tag-ink) 16%, var(--name-tag-paper));
+  width: calc(var(--name-tag-width, 6.25rem) - 4px);
+  margin: 2px;
+  padding: 0.14rem 0.2rem 0.2rem;
+  background: var(--name-tag-paper);
+  color: var(--name-tag-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.42rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  /* The ink outline, and under it the outlined card's shadow two pixels down and right. A shadow, not a drop-shadow
+     filter: WebKit (macOS) leaves a filter's old edge behind on a see-through window when the nameTag moves. */
+  box-shadow:
+    0 -2px 0 var(--name-tag-ink),
+    0 2px 0 var(--name-tag-ink),
+    -2px 0 0 var(--name-tag-ink),
+    2px 0 0 var(--name-tag-ink),
+    2px 2px 0 2px color-mix(in oklab, var(--voice) 60%, transparent);
+}
+
+/* On white paper the tones are darkened toward the ink, so the dark theme's light warning still reads. */
+.droppy-name-tag-pixel[data-tone="warm"] {
+  --name-tag-bar: color-mix(in oklab, var(--warning) 62%, var(--name-tag-ink));
+}
+
+.droppy-name-tag-pixel[data-tone="full"] {
+  --name-tag-bar: color-mix(in oklab, var(--destructive) 82%, var(--name-tag-ink));
+}
+
+.droppy-name-tag-pixel .droppy-name-tag-track {
+  border-radius: 0;
+}
+
+.droppy-name-tag-pixel .droppy-name-tag-fill {
+  transition-timing-function: steps(8, end), ease;
+}
+
+.droppy-name-tag-soft {
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.45);
+}
+
+.droppy-name-tag-glass {
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  color: var(--foreground);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-name-tag,
+  .droppy-name-tag-fill {
+    animation: none;
+    transition: none;
+  }
+}
+
+.droppy-caption-box {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 15.5rem;
+  margin-bottom: 0.3rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+  opacity: var(--caption-opacity, 1);
+  animation: droppy-caption-in 260ms ease-out;
+}
+
+.droppy-caption-pixel {
+  --caption-ink: #151018;
+  margin: 3px 3px calc(0.3rem + 3px);
+  background: #fff;
+  color: var(--caption-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  box-shadow:
+    0 -3px 0 var(--caption-ink),
+    0 3px 0 var(--caption-ink),
+    -3px 0 0 var(--caption-ink),
+    3px 0 0 var(--caption-ink);
+  filter: drop-shadow(3px 3px 0 color-mix(in oklab, var(--voice, #a78bfa) 60%, transparent));
+}
+
+.droppy-caption-soft {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.5);
+}
+
+.droppy-caption-glass {
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  color: var(--foreground);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.55);
+}
+
+@keyframes droppy-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-caption-box {
+    animation: none;
+  }
+}
+
+/*
+ * It waits a moment: the click that makes it also builds the new chat's page, and an animation started during that
+ * work is half over by its first frame.
+ */
+.droppy-row-open {
+  overflow: hidden;
+  animation: droppy-row-open 240ms cubic-bezier(0.33, 1, 0.68, 1) 80ms both;
+}
+
+@keyframes droppy-row-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: 2rem;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-row-open {
+    animation: none;
+  }
+}
+
+.droppy-row-close {
+  overflow: hidden;
+  pointer-events: none;
+  animation: droppy-row-close 180ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+@keyframes droppy-row-close {
+  from {
+    height: 2rem;
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-row-close {
+    animation: none;
+    display: none;
+  }
+}

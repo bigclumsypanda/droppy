@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay-windows",
+  "description": "Droppy's floating window, the glow of an agent control session (src-tauri/src/overlay.rs) and the launcher bar (src-tauri/src/launcher). They only hear the main window's events and send requests back (press, stop, open); Droppy's window is dragged by its own app command (overlay.drag_droppy), not the system's window drag, so nothing else is granted: the overlay commands are app-owned and not ACL-gated. The debug-only mcp-bridge lets the tauri-test MCP server drive these windows as it does the main one (registered in Rust only for debug builds).",
+  "windows": ["droppy", "glow", "launcher"],
+  "permissions": ["core:event:default", "mcp-bridge:default"]
+}

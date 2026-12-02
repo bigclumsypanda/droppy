@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="windowed">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+    />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>Droppy</title>
+    <style>
+      /* Anti-flash (best-effort, webview-only): the native window is
+          transparent (rounded corners when windowed), so the document must
+          stay unpainted until the bundle applies the theme background on
+          #root — any opaque html color here would paint square corners and
+          flash around the rounded shell. Guessing the theme tone is therefore
+          impossible pre-paint; the first painted frame already comes from
+          index.css + the theme class. */
+      html {
+        background-color: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
