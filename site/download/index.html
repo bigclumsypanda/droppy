@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download Droppy for Windows and macOS</title>
+    <meta
+      name="description"
+      content="Download the Droppy beta for Windows 10 and 11 or macOS on Apple Silicon, with install notes for the unsigned installers and what the first-run setup does."
+    />
+    <meta name="theme-color" content="#0e0e13" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:title" content="Download Droppy" />
+    <meta property="og:image" content="https://bigclumsypanda.github.io/droppy/og.png" />
+  </head>
+  <body class="download has-droppy">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" aria-label="Site">
+      <a class="brand" href="/" translate="no"
+        ><img src="/logo.png" alt="" width="28" height="28" /> Droppy <small>Beta</small></a
+      >
+      <a class="link" href="/meet/">Meet Droppy</a>
+      <a class="link hide-narrow" href="/inside/">Inside</a>
+      <a class="link hide-narrow" href="https://github.com/bigclumsypanda/droppy">GitHub</a>
+      <a class="link" href="/download/">Download</a>
+    </header>
+
+    <main id="main" class="wrap dl">
+      <section class="dl-head" aria-labelledby="dl-title">
+        <div>
+          <h1 id="dl-title">Download Droppy</h1>
+          <p class="lede">
+            Version <span data-release-version>0.1</span> beta, free and open source. Pick your
+            system; the installer comes straight from the project’s GitHub releases.
+          </p>
+        </div>
+      </section>
+
+      <section class="systems" aria-label="Installers">
+        <article class="system" data-system="windows">
+          <h2>Windows</h2>
+          <p class="system-req">Windows 10 or 11, x64</p>
+          <a
+            class="button primary"
+            href="https://github.com/bigclumsypanda/droppy/releases/latest"
+            data-download="windows"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>Download the installer</span><span class="meta" data-download-meta>.exe</span>
+          </a>
+          <ol class="install">
+            <li>
+              Run the installer. It installs Droppy for your user only, with no administrator
+              rights.
+            </li>
+            <li>
+              The installer isn’t signed with a code-signing certificate yet, so SmartScreen may say
+              it protected your PC. Choose <strong>More info</strong>, then
+              <strong>Run anyway</strong>.
+            </li>
+          </ol>
+        </article>
+
+        <article class="system" data-system="mac">
+          <h2>macOS</h2>
+          <p class="system-req">Apple Silicon (M1 and later)</p>
+          <a
+            class="button primary"
+            href="https://github.com/bigclumsypanda/droppy/releases/latest"
+            data-download="mac"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>Download the disk image</span><span class="meta" data-download-meta>.dmg</span>
+          </a>
+          <ol class="install">
+            <li>Open the disk image and drag Droppy to Applications.</li>
+            <li>
+              The app isn’t signed yet: open it the first time with
+              <strong>right-click, Open</strong>, or allow it in
+              <strong>System Settings, Privacy &amp; Security</strong>.
+            </li>
+            <li>
+              Droppy asks for the microphone, screen recording, Accessibility and Input Monitoring
+              on its first screen. Each says why, and each can be skipped.
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <p class="note other" data-system-note hidden>
+        Droppy runs on Windows and macOS for now. On another system you can still
+        <a href="https://github.com/bigclumsypanda/droppy#build-from-source">build it from source</a
+        >.
+      </p>
+      <p class="note checks">
+        Every release lists its files with their SHA-256 sums:
+        <a href="https://github.com/bigclumsypanda/droppy/releases/latest"
+          >all files and checksums</a
+        >. Installed copies update themselves from these releases.
+      </p>
+
+      <section class="setup" aria-labelledby="setup-title">
+        <h2 class="said tail-left" id="setup-title">
+          First launch takes a few minutes. Here’s what I set&nbsp;up.
+        </h2>
+        <ol class="steps-setup">
+          <li>
+            <h3>Permissions <small>macOS only, can be skipped</small></h3>
+            <p>
+              The microphone, screen and sound recording, Accessibility and Input Monitoring, each
+              with a line on why.
+            </p>
+          </li>
+          <li>
+            <h3>Ears</h3>
+            <p>
+              A speech recognizer to hear you, downloaded and loaded on your computer. Whisper on
+              Windows, Parakeet on a Mac by default.
+            </p>
+          </li>
+          <li>
+            <h3>Voice</h3>
+            <p>
+              A voice to answer with. Droppy says a sample once it’s ready; the most natural voices
+              need an NVIDIA card or a Mac.
+            </p>
+          </li>
+          <li>
+            <h3>Look <small>can be skipped</small></h3>
+            <p>Droppy’s body, colors, eyes and wardrobe.</p>
+          </li>
+          <li>
+            <h3>Brain <small>can be skipped</small></h3>
+            <p>
+              An AI model with an API key, or an agent on your computer such as Claude Code, Codex
+              or OpenCode.
+            </p>
+          </li>
+        </ol>
+        <figure class="app-shot">
+          <img
+            src="/app/setup-look.jpg"
+            srcset="/app/setup-look-800.jpg 800w, /app/setup-look.jpg 1600w"
+            sizes="(max-width: 900px) 100vw, 74rem"
+            alt="The setup’s Look step: Make Droppy yours, with the companion’s portrait, Surprise me, an energy slider from calm to bouncy, and the body tiles."
+            width="1600"
+            height="1000"
+            loading="lazy"
+          />
+          <figcaption class="note">The Look step of the setup, from Droppy 0.1.0.</figcaption>
+        </figure>
+      </section>
+
+      <section class="needs" aria-labelledby="needs-title">
+        <h2 id="needs-title">What it needs</h2>
+        <dl>
+          <div>
+            <dt>Disk</dt>
+            <dd>
+              1 to 5 GB for the speech models, depending on the recognizer and voice you pick.
+            </dd>
+          </div>
+          <div>
+            <dt>An AI</dt>
+            <dd>
+              A provider key, a local OpenAI-compatible model server, or an ACP agent like Claude
+              Code installed on your computer.
+            </dd>
+          </div>
+          <div>
+            <dt>Optional</dt>
+            <dd>
+              An NVIDIA card (CUDA), any DirectX 12 card on Windows (DirectML) or Apple Silicon
+              (Metal) makes speech faster and unlocks the most natural voices. Everything also runs
+              on the CPU.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="source" aria-labelledby="source-title">
+        <h2 id="source-title">Build it yourself</h2>
+        <p>
+          You need Node 22.13 or later, pnpm 11.15.1, the Rust toolchain pinned in the repository
+          and the Tauri 2 prerequisites for your system.
+        </p>
+        <pre><code>git clone https://github.com/bigclumsypanda/droppy
+cd droppy
+pnpm install
+pnpm dev</code></pre>
+        <p class="note">
+          <code>pnpm dev:web</code> runs the interface in a browser with a mock native layer. The
+          optional GPU speech engines build with <code>pnpm voice:build</code>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>Droppy is free software under the GNU GPL, version 3 or later.</p>
+        <nav aria-label="Footer">
+          <a href="/">Home</a>
+          <a href="/meet/">Meet Droppy</a>
+          <a href="/inside/">Inside</a>
+          <a href="https://github.com/bigclumsypanda/droppy">Source</a>
+          <a href="https://github.com/bigclumsypanda/droppy/blob/main/SECURITY.md">Security</a>
+        </nav>
+      </div>
+    </footer>
+
+    <button
+      class="droppy"
+      type="button"
+      data-droppy
+      aria-label="Droppy, live on this page. Click it a few times, or drag it."
+    >
+      <img class="poster" src="/poster/droppy.png" alt="" width="480" height="480" />
+      <canvas aria-hidden="true"></canvas>
+    </button>
+
+    <script type="module" src="/src/pages/download.ts"></script>
+  </body>
+</html>

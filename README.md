@@ -12,7 +12,7 @@ Droppy listens, answers out loud, shows what words can't on a whiteboard, works 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE.txt)
 ![Platforms: Windows, macOS](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey)
 
-[Download](#install) · [Features](#features) · [Privacy](#privacy) · [Build from source](#build-from-source) · [Contributing](CONTRIBUTING.md)
+[Website](https://bigclumsypanda.github.io/droppy/) · [Download](#install) · [Features](#features) · [Privacy](#privacy) · [Build from source](#build-from-source) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

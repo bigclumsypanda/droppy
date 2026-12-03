@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og</title>
+    <script type="module">
+      import "../src/styles/base.css";
+    </script>
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background:
+          radial-gradient(60% 70% at 70% 80%, oklch(0.55 0.2 286 / 26%), transparent 70%),
+          var(--ground);
+      }
+      .og {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+        padding: 0 70px;
+        box-sizing: border-box;
+      }
+      .og .said {
+        --tail: 2.4;
+        font-size: 44px;
+        line-height: 1.22;
+        justify-self: start;
+        max-width: 600px;
+      }
+
+      .og img {
+        width: 470px;
+        height: 470px;
+        justify-self: center;
+        margin-top: 40px;
+      }
+      .ogb {
+        position: absolute;
+        left: 70px;
+        bottom: 50px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        font-weight: 680;
+        font-size: 30px;
+        color: var(--ink);
+      }
+      .ogb img {
+        width: 44px;
+        height: 44px;
+        margin: 0;
+      }
+      .ogb span {
+        font-weight: 450;
+        font-size: 22px;
+        color: var(--ink-2);
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="og">
+      <p class="said tail-right">Hi, I'm Droppy. I don't type my answers. I&nbsp;say&nbsp;them.</p>
+      <img src="../public/poster/droppy.png" alt="" />
+      <div class="ogb">
+        <img src="../public/logo.png" alt="" />Droppy<span>A desktop assistant you talk to</span>
+      </div>
+    </div>
+  </body>
+</html>

@@ -150,6 +150,7 @@ droppy/
 ├─ src-tauri/installer/             # the Windows installer's look: hooks.nsh, art.py and its pictures
 ├─ src-tauri/src/                   # commands/ (IPC), speech/, desktop/ (computer use), overlay/, droppy_menu.rs, tray.rs, scratch.rs, sound/, media/, launcher/, system/, startup.rs, whiteboard.rs, workspace/, security/ (path guard, vault), persistence/, render/ (SVG → PNG), filesystem/
 ├─ docs/                            # architecture/ (one page per subsystem), companion-map.md
+├─ site/                            # the website (GitHub Pages, .github/workflows/pages.yml); draws the companion from src/
 ├─ voice-engines/                   # speech sidecars: OmniVoice (Python), the Whisper ear (candle), the DirectML engine (sherpa-onnx)
 ├─ tests/                           # Vitest, mirroring src/ + Support/
 ├─ scripts/                         # quality gates, release, voice engine setup

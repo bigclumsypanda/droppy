@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Droppy: a desktop assistant you talk to</title>
+    <meta
+      name="description"
+      content="Droppy is a free, open-source desktop assistant for Windows and macOS. It answers out loud with a local voice, shows what words can’t on a whiteboard, works in a folder you pick and can use your computer, with the AI of your choice."
+    />
+    <meta name="theme-color" content="#0e0e13" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:title" content="Droppy: a desktop assistant you talk to" />
+    <meta
+      property="og:description"
+      content="It answers out loud, shows the rest on a whiteboard, and works in your folder and on your computer, with the AI you choose. Free and open source."
+    />
+    <meta property="og:image" content="https://bigclumsypanda.github.io/droppy/og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="/poster/droppy.png" />
+    <!-- Droppy says its headline: the bubble shows at once and its words arrive when the script runs (shown anyway after 3 s). -->
+    <script>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.documentElement.classList.add("speaks");
+    </script>
+  </head>
+  <body class="home has-droppy">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" aria-label="Site">
+      <a class="brand" href="/" translate="no"
+        ><img src="/logo.png" alt="" width="28" height="28" /> Droppy <small>Beta</small></a
+      >
+      <a class="link" href="/meet/">Meet Droppy</a>
+      <a class="link hide-narrow" href="/inside/">Inside</a>
+      <a class="link hide-narrow" href="https://github.com/bigclumsypanda/droppy">GitHub</a>
+      <a class="button primary small get" href="/download/">Download</a>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-stage wrap">
+          <h1 class="said hero-said" id="hero-title" data-say-hero>
+            Hi, I’m Droppy. I don’t type my answers. I say&nbsp;them.
+          </h1>
+          <div class="hero-slot" data-hero-slot>
+            <button
+              class="droppy"
+              type="button"
+              data-droppy
+              aria-label="Droppy, live on this page. Click it a few times, or drag it."
+            >
+              <img
+                class="poster"
+                src="/poster/droppy.png"
+                alt=""
+                width="480"
+                height="480"
+                fetchpriority="high"
+              />
+              <canvas aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <p class="hero-hint" aria-hidden="true">It’s live. Poke it, drag it, shake&nbsp;it.</p>
+        </div>
+        <div class="hero-below wrap">
+          <p class="hero-lede">
+            A desktop assistant you talk to. It answers out loud, shows the rest on a whiteboard,
+            and works in your folder and on your computer, with the AI you choose.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="button primary"
+              href="https://github.com/bigclumsypanda/droppy/releases/latest"
+              data-download="auto"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span data-download-label>Download Droppy</span>
+              <span class="meta" data-download-meta></span>
+            </a>
+            <a class="button quiet" href="/meet/">Meet Droppy</a>
+          </div>
+          <p class="note">
+            Free and open source. Beta for Windows 10 and 11 (x64) and macOS on Apple Silicon.
+            <a href="/download/">Other systems and install notes</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="film-screen wrap" id="film" aria-labelledby="film-title">
+        <h2 class="visually-hidden" id="film-title">Droppy, the film</h2>
+        <figure class="film" data-film>
+          <div class="film-frame">
+            <video
+              data-film-video
+              preload="metadata"
+              playsinline
+              poster="/film/poster.jpg"
+              aria-label="Droppy, the film"
+            ></video>
+            <button class="film-play" type="button" data-film-play aria-describedby="film-note">
+              <span class="film-play-icon" aria-hidden="true"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"
+                  /></svg
+              ></span>
+              <span class="film-play-text"
+                >Watch the film <span class="meta" data-film-length></span
+              ></span>
+            </button>
+          </div>
+          <figcaption class="note" id="film-note">
+            Meet Droppy in a short film. It plays with sound.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter wrap" id="voice" aria-labelledby="voice-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="voice-title" data-say>
+            Every answer is spoken, with captions timed on&nbsp;the&nbsp;voice.
+          </h2>
+          <p class="lede">
+            Speech runs on your computer: a local voice answers and a local recognizer listens. Talk
+            over Droppy whenever you like; its voice dips, like music under a radio host, and it
+            listens.
+          </p>
+        </div>
+
+        <div class="voice-deck panel" data-voice-deck>
+          <div class="voice-player">
+            <p class="voice-line">
+              <span class="said no-tail voice-caption" data-voice-caption
+                >Hi! This is how I will sound. Do you like this voice?</span
+              >
+            </p>
+            <div class="said-strip" aria-hidden="true" data-said-strip></div>
+            <div class="voice-controls">
+              <button class="button primary" type="button" data-voice-play>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-icon-play>
+                  <path
+                    d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"
+                  />
+                </svg>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  data-icon-stop
+                  hidden
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                </svg>
+                <span data-voice-play-label>Play</span>
+              </button>
+              <button class="button quiet" type="button" data-voice-duck disabled>
+                Hold to talk over it
+              </button>
+            </div>
+            <p class="duck-note note" data-duck-note aria-live="polite"></p>
+          </div>
+
+          <div class="voice-pickers">
+            <fieldset class="choices">
+              <legend>Voice, on any computer <small>Supertonic</small></legend>
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-ava" checked /><span
+                  >Ava</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-lily" /><span>Lily</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-mia" /><span>Mia</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-ella" /><span>Ella</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-zoe" /><span>Zoe</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-james" /><span>James</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-noah" /><span>Noah</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-ethan" /><span>Ethan</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-owen" /><span>Owen</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-lucas" /><span>Lucas</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-pip" /><span>Pip</span></label
+              >
+            </fieldset>
+            <fieldset class="choices">
+              <legend>Voice, with an NVIDIA card or a Mac <small>OmniVoice</small></legend>
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-maya" /><span>Maya</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-eleanor" /><span
+                  >Eleanor</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-vera" /><span>Vera</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-marcus" /><span>Marcus</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-arthur" /><span>Arthur</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="voice-leo" /><span>Leo</span></label
+              >
+            </fieldset>
+            <fieldset class="choices">
+              <legend>Effect <small>on Ava, at half strength</small></legend>
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-none" /><span>None</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-robot" /><span>Robot</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-alien" /><span>Alien</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-radio" /><span>Radio</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-echo" /><span>Echo</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-hall" /><span>Hall</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-chorus" /><span>Chorus</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-underwater" /><span
+                  >Underwater</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-deep" /><span>Deep</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="voice" value="ava-chipmunk" /><span
+                  >Chipmunk</span
+                ></label
+              >
+            </fieldset>
+          </div>
+        </div>
+        <p class="note deck-note">
+          Recorded from Droppy itself. Supertonic’s 10 voices, plus Pip (Noah, raised), run on any
+          computer. The 6 OmniVoice voices were designed, so they are nobody’s real voice;
+          OmniVoice’s model weights are licensed CC BY-NC 4.0, for non-commercial use.
+        </p>
+      </section>
+
+      <section class="chapter wrap" id="whiteboard" aria-labelledby="board-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="board-title" data-say>
+            Some things are easier to see. Those go on the&nbsp;whiteboard.
+          </h2>
+          <p class="lede">
+            Code, diagrams, tables, pictures and whole pages go on the whiteboard under the chat,
+            and Droppy talks you through them while they’re up.
+          </p>
+        </div>
+
+        <figure class="turn" data-board-turn>
+          <p class="turn-ask">
+            <span class="you">You</span> What’s the difference between a merge and a rebase?
+          </p>
+          <div
+            class="board turn-board"
+            role="img"
+            aria-label="A drawing of two Git histories. A merge ties the feature branch back into main with one merge commit. A rebase replays the feature commits after main’s, in one straight line."
+          >
+            <svg viewBox="0 0 640 300" class="git" aria-hidden="true" data-git>
+              <g class="lane-label">
+                <text x="20" y="65">main</text>
+                <text x="20" y="145">feature</text>
+              </g>
+              <g data-step="1" class="step">
+                <path class="edge" d="M110 60 H330" pathLength="1" />
+                <path class="edge" d="M190 60 C 215 60, 215 140, 240 140 H300" pathLength="1" />
+                <circle class="c main" cx="110" cy="60" r="11" />
+                <circle class="c main" cx="190" cy="60" r="11" />
+                <circle class="c main" cx="270" cy="60" r="11" />
+                <circle class="c main" cx="330" cy="60" r="11" />
+                <circle class="c feat" cx="240" cy="140" r="11" />
+                <circle class="c feat" cx="300" cy="140" r="11" />
+                <text class="prime" x="234" y="172">A</text>
+                <text class="prime" x="294" y="172">B</text>
+              </g>
+              <g data-step="2" class="step">
+                <path class="edge" d="M330 60 H440" pathLength="1" />
+                <path class="edge accent" d="M300 140 C 370 140, 380 60, 440 60" pathLength="1" />
+                <circle class="c merge" cx="440" cy="60" r="13" />
+                <text class="tag" x="462" y="65">merge commit</text>
+              </g>
+              <g data-step="3" class="step">
+                <text class="lane-note" x="20" y="255">rebased</text>
+                <path class="edge" d="M110 250 H560" pathLength="1" />
+                <circle class="c main" cx="110" cy="250" r="11" />
+                <circle class="c main" cx="190" cy="250" r="11" />
+                <circle class="c main" cx="270" cy="250" r="11" />
+                <circle class="c main" cx="330" cy="250" r="11" />
+                <circle class="c feat" cx="430" cy="250" r="11" />
+                <circle class="c feat" cx="510" cy="250" r="11" />
+                <text class="prime" x="422" y="282">A′</text>
+                <text class="prime" x="502" y="282">B′</text>
+              </g>
+            </svg>
+          </div>
+          <div class="turn-says">
+            <ol class="says" data-says>
+              <li data-line="1">
+                <span class="said no-tail">Both bring your branch up to date with main.</span>
+              </li>
+              <li data-line="2">
+                <span class="said no-tail"
+                  >A merge ties the two lines together with one new commit.</span
+                >
+              </li>
+              <li data-line="3">
+                <span class="said no-tail"
+                  >A rebase replays your commits after main’s, so history stays one straight
+                  line.</span
+                >
+              </li>
+            </ol>
+            <button class="button quiet small" type="button" data-board-replay>Replay</button>
+          </div>
+          <figcaption class="label-illustration">
+            Illustration: a turn recreated on this page, not a recording.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter wrap" id="folder" aria-labelledby="folder-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="folder-title" data-say>
+            Give me a folder and I’ll get to&nbsp;work in&nbsp;it.
+          </h2>
+          <p class="lede">
+            Pick a folder and Droppy reads and edits files, runs commands, searches and reads the
+            web, and uses MCP servers and skills there. Every tool has its own switch on the
+            project’s Security tab.
+          </p>
+        </div>
+
+        <div class="work" data-work>
+          <div class="panel work-log">
+            <p class="work-ask">
+              <span class="you">You</span> The tests are failing. Can you take a look?
+            </p>
+            <ol class="steps" data-steps>
+              <li data-tool="read">
+                <span class="act">Reading</span><code>read_file</code
+                ><span class="arg">package.json</span>
+              </li>
+              <li data-tool="run">
+                <span class="act">Running</span><code>run_command</code
+                ><span class="arg">pnpm test</span><span class="out">2 failed</span>
+              </li>
+              <li data-tool="read">
+                <span class="act">Reading</span><code>read_file</code
+                ><span class="arg">src/dates.ts</span>
+              </li>
+              <li data-tool="search">
+                <span class="act">Searching</span><code>web_search</code
+                ><span class="arg">toISOString time zone</span>
+              </li>
+              <li data-tool="edit">
+                <span class="act">Editing</span><code>edit_file</code
+                ><span class="arg">src/dates.ts</span>
+              </li>
+              <li data-tool="run">
+                <span class="act">Running</span><code>run_command</code
+                ><span class="arg">pnpm test</span><span class="out">all passed</span>
+              </li>
+            </ol>
+            <p class="work-said">
+              <span class="said no-tail" data-work-said
+                >Fixed. The date helper used your local time zone, and the tests expect UTC.</span
+              >
+            </p>
+            <p class="label-illustration">
+              Illustration of a turn. The tool names and activity words are Droppy’s own.
+            </p>
+          </div>
+          <div class="panel switches" data-switches>
+            <p class="switches-title">Security</p>
+            <ul>
+              <li>
+                <label
+                  ><span>Read files</span
+                  ><input type="checkbox" role="switch" data-switch="read" checked
+                /></label>
+              </li>
+              <li>
+                <label
+                  ><span>Edit files</span
+                  ><input type="checkbox" role="switch" data-switch="edit" checked
+                /></label>
+              </li>
+              <li>
+                <label
+                  ><span>Run commands</span
+                  ><input type="checkbox" role="switch" data-switch="run" checked
+                /></label>
+              </li>
+              <li>
+                <label
+                  ><span>Search the web</span
+                  ><input type="checkbox" role="switch" data-switch="search" checked
+                /></label>
+              </li>
+            </ul>
+            <button class="button quiet small" type="button" data-work-replay>Play the turn</button>
+            <p class="note">Switch one off, then play the turn again.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter wrap" id="computer" aria-labelledby="computer-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="computer-title" data-say>
+            I can use your mouse and keys. Press Esc and I&nbsp;stop.
+          </h2>
+          <p class="lede">
+            On Windows and macOS it can look at the screen, click, type and start programs, while a
+            glow lines the screen. Press <kbd>Esc</kbd>, or reach for the mouse in the program it’s
+            using, and it stops.
+          </p>
+        </div>
+
+        <div class="desk" data-desk>
+          <div class="desk-screen" data-desk-screen>
+            <div class="win" data-desk-window>
+              <div class="win-bar">
+                <span>Notes</span
+                ><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body">
+                <p class="win-title" data-desk-title>Weekend trip</p>
+                <ul class="win-list" data-desk-list>
+                  <li>Passport</li>
+                </ul>
+              </div>
+            </div>
+            <div class="desk-glow" data-desk-glow hidden>
+              <p class="glow-label">Droppy is using your computer · Esc to stop</p>
+            </div>
+            <svg class="cursor" data-desk-cursor viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3 18.5 12.4l-6.1 1.2-3.2 6.1Z" />
+            </svg>
+            <img
+              class="desk-buddy"
+              data-desk-buddy
+              src="/poster/droppy.png"
+              alt=""
+              width="88"
+              height="88"
+            />
+          </div>
+          <div class="desk-side">
+            <button class="button primary" type="button" data-desk-start>Let Droppy work</button>
+            <p class="desk-status" data-desk-status aria-live="polite">
+              Droppy will finish a packing list in Notes.
+            </p>
+            <p class="label-illustration">
+              Illustration. To take over, press Esc or move your pointer into the window.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter wrap" id="observer" aria-labelledby="observer-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="observer-title" data-say>
+            Or I just watch, and say something when it&nbsp;helps.
+          </h2>
+          <p class="lede">
+            In observer mode Droppy watches the screen under your pointer, hears what your computer
+            plays, and speaks up when it has something useful to say. It says so before it starts
+            watching, and goes quiet while you talk.
+          </p>
+        </div>
+        <ol class="frames" data-frames>
+          <li class="frame">
+            <div class="shot shot-code" aria-hidden="true">
+              <code
+                ><span class="ln">40</span>const items = useStore(selectItems);
+                <span class="ln">41</span>const total = items.reduce(sum, 0);
+                <span class="ln hot">42</span
+                ><span class="err">const view = select(items).map(row);</span>
+                <span class="ln">43</span>return &lt;List rows={view} /&gt;;</code
+              >
+            </div>
+            <p><span class="kind">Sees</span> A red error on line 42.</p>
+          </li>
+          <li class="frame">
+            <div class="shot shot-video" aria-hidden="true">
+              <span class="vid-title">Memoizing selectors</span><b></b><i></i>
+            </div>
+            <p>
+              <span class="kind">Hears from the computer</span> “…and that’s why we memoize the
+              selector.”
+            </p>
+          </li>
+          <li class="frame frame-says">
+            <p class="said">
+              That’s the error the video just fixed. Want me to try their&nbsp;way?
+            </p>
+          </li>
+        </ol>
+        <p class="label-illustration">
+          Illustration. Observer mode starts from Droppy’s menu, or with
+          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd>.
+        </p>
+      </section>
+
+      <section class="chapter wrap" id="knock" aria-labelledby="knock-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="knock-title" data-say>
+            Knock, and I come. From any&nbsp;program.
+          </h2>
+          <p class="lede">
+            Tap <kbd>Ctrl</kbd> three times (that’s a knock; pick any key and count) or press a
+            shortcut, and a bar opens over whatever you’re doing. Ask, and Droppy answers out loud.
+            <kbd>Shift</kbd>+<kbd>Enter</kbd> sends your screen along.
+          </p>
+        </div>
+        <div class="knock-try" data-knock-try>
+          <div class="caps" aria-hidden="true" data-taps><i>Ctrl</i><i>Ctrl</i><i>Ctrl</i></div>
+          <p class="knock-prompt" data-knock-prompt>
+            Try it on this page: tap <kbd>Ctrl</kbd> three times.
+          </p>
+          <button class="button quiet small" type="button" data-knock-open>Or open the bar</button>
+        </div>
+        <ul class="keys">
+          <li>
+            <span class="combo"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></span> Send a screenshot
+            to the chat
+          </li>
+          <li>
+            <span class="combo"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></span> Record the screen
+            for observer mode
+          </li>
+          <li>
+            <span class="combo"><code>/new</code> <code>/compact</code> <code>/review</code></span>
+            Slash commands, in the bar too
+          </li>
+        </ul>
+      </section>
+
+      <section class="chapter wrap" id="private" aria-labelledby="private-title">
+        <div class="chapter-head">
+          <h2 class="said tail-right" id="private-title" data-say>
+            Your voice stays here. The thinking is up to&nbsp;you.
+          </h2>
+          <p class="lede">
+            Listening and speaking run on your computer, and no audio leaves it. The thinking is
+            yours to pick: a provider with your own key, a model on your own machine, or an agent
+            you already use, like Claude Code.
+          </p>
+        </div>
+
+        <div class="flows">
+          <div class="flow here">
+            <h3>Stays on this computer</h3>
+            <ul>
+              <li>Your voice, heard by a local recognizer</li>
+              <li>Droppy’s voice, made by a local model</li>
+              <li>Chats, projects and their files</li>
+              <li>Keys, in an encrypted vault whose password sits in your system’s keyring</li>
+            </ul>
+          </div>
+          <div class="flow out">
+            <h3>Goes to the AI you chose</h3>
+            <ul>
+              <li>What you say, as text</li>
+              <li>What the agent reads to answer you</li>
+            </ul>
+            <p class="note">
+              With a local model server and the web tools off, nothing leaves your computer.
+            </p>
+          </div>
+          <div class="flow web">
+            <h3>Goes to the web, if you let it</h3>
+            <ul>
+              <li>Search words, to Yahoo, Bing, DuckDuckGo or Wikipedia</li>
+              <li>The addresses of pages it reads</li>
+            </ul>
+            <p class="note">Never your keys. The web tools switch off per project.</p>
+          </div>
+        </div>
+
+        <div class="brains">
+          <div>
+            <h3>Think with</h3>
+            <p>
+              OpenAI, Anthropic, Google, OpenRouter, xAI, DeepSeek, Mistral, Moonshot, Groq,
+              Together, a ChatGPT subscription, any OpenAI-compatible server, or a model on your own
+              machine.
+            </p>
+          </div>
+          <div>
+            <h3>Or hand the turns to an agent</h3>
+            <p>
+              Claude Code, Codex, OpenCode and other ACP agents can run Droppy’s turns with its
+              voice, whiteboard and tools. Claude Code runs on your own install and its own sign-in.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter wrap close" id="get" aria-labelledby="get-title">
+        <h2 class="said" id="get-title" data-say>That’s me. Want me on your&nbsp;desktop?</h2>
+        <div class="close-actions">
+          <a
+            class="button primary"
+            href="https://github.com/bigclumsypanda/droppy/releases/latest"
+            data-download="windows"
+            ><span>Windows 10 and 11</span><span class="meta" data-download-meta>x64</span></a
+          >
+          <a
+            class="button primary"
+            href="https://github.com/bigclumsypanda/droppy/releases/latest"
+            data-download="mac"
+            ><span>macOS</span><span class="meta" data-download-meta>Apple Silicon</span></a
+          >
+        </div>
+        <p class="note close-note">
+          Beta: expect rough edges. The installers aren’t signed yet, so your system asks you to
+          confirm (<a href="/download/">how</a>). A short setup then downloads the speech models, 1
+          to 5 GB, and Droppy keeps itself up to date from then on.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>Droppy is free software under the GNU GPL, version 3 or later.</p>
+        <nav aria-label="Footer">
+          <a href="/meet/">Meet Droppy</a>
+          <a href="/inside/">Inside</a>
+          <a href="/download/">Download</a>
+          <a href="https://github.com/bigclumsypanda/droppy">Source</a>
+          <a href="https://github.com/bigclumsypanda/droppy/issues">Report a bug</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div
+      class="launcher"
+      data-launcher
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ask Droppy"
+      hidden
+    >
+      <form class="launcher-bar" data-launcher-form>
+        <label class="visually-hidden" for="launcher-input">Ask Droppy</label>
+        <input
+          id="launcher-input"
+          name="ask"
+          data-launcher-input
+          autocomplete="off"
+          placeholder="Ask Droppy anything…"
+        />
+        <p class="launcher-hint">
+          Enter to ask, Shift+Enter with a screenshot, Ctrl+Enter in a new chat. Droppy answers out
+          loud.
+        </p>
+      </form>
+    </div>
+
+    <script type="module" src="/src/pages/home.ts"></script>
+  </body>
+</html>

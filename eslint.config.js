@@ -33,6 +33,8 @@ export default tseslint.config(
       // Local, uncommitted output and one-off benches (`.gitignore`).
       "artifacts/**",
       "src/Views/Components/Vendor/**",
+      // The website: its own package, tsconfig and build (`site/package.json`).
+      "site/**",
     ],
   },
   js.configs.recommended,

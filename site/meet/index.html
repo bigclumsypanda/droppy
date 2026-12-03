@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meet Droppy: feelings, shapes, animals and a wardrobe</title>
+    <meta
+      name="description"
+      content="Droppy’s companion is a small character drawn live by a shader. Dress it, give it a feeling, poke it, drag it, shake it, right here in the page."
+    />
+    <meta name="theme-color" content="#0e0e13" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:title" content="Meet Droppy" />
+    <meta
+      property="og:description"
+      content="Dress it, give it a feeling, poke it. The same character the app draws, live in the page."
+    />
+    <meta property="og:image" content="https://bigclumsypanda.github.io/droppy/og.png" />
+    <link rel="preload" as="image" href="/poster/droppy.png" />
+  </head>
+  <body class="meet">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" aria-label="Site">
+      <a class="brand" href="/" translate="no"
+        ><img src="/logo.png" alt="" width="28" height="28" /> Droppy <small>Beta</small></a
+      >
+      <a class="link" href="/meet/">Meet Droppy</a>
+      <a class="link hide-narrow" href="/inside/">Inside</a>
+      <a class="link hide-narrow" href="https://github.com/bigclumsypanda/droppy">GitHub</a>
+      <a class="button primary small get" href="/download/">Download</a>
+    </header>
+
+    <main id="main">
+      <section class="room wrap" aria-labelledby="meet-title">
+        <div class="portrait-col">
+          <div class="portrait" data-portrait>
+            <p class="said portrait-said" data-react aria-live="polite">
+              Hi. Go on, dress me&nbsp;up.
+            </p>
+            <button
+              class="droppy"
+              type="button"
+              data-droppy
+              aria-label="Droppy, live. Click it a few times, drag it or shake it."
+            >
+              <img class="poster" src="/poster/droppy.png" alt="" width="480" height="480" />
+              <canvas aria-hidden="true"></canvas>
+            </button>
+            <p class="dressing" data-dressing hidden>Dressing…</p>
+          </div>
+          <div class="told">
+            <p class="told-title">What Droppy is told</p>
+            <p class="told-line" data-told aria-live="polite">
+              Click it three times or more, drag it, or shake it while you drag. In the app, the
+              agent hears about it and reacts.
+            </p>
+          </div>
+        </div>
+
+        <div class="room-controls">
+          <h1 id="meet-title">Meet Droppy.</h1>
+          <p class="lede">
+            This is the character the app draws, not a picture of it: the same shader, running on
+            your graphics card, with the same feelings and the same reactions to your hands. Dress
+            it, give it a feeling, then poke it.
+          </p>
+
+          <div class="tabs" role="tablist" aria-label="Wardrobe">
+            <button
+              role="tab"
+              type="button"
+              id="tab-feel"
+              aria-controls="panel-feel"
+              aria-selected="true"
+            >
+              Feeling
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-body"
+              aria-controls="panel-body"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Body
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-color"
+              aria-controls="panel-color"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Color
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-face"
+              aria-controls="panel-face"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Face
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-head"
+              aria-controls="panel-head"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Head
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-outfit"
+              aria-controls="panel-outfit"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Outfit
+            </button>
+          </div>
+
+          <div class="tab-panels" data-wardrobe>
+            <div role="tabpanel" id="panel-feel" aria-labelledby="tab-feel" data-group="feel"></div>
+            <div
+              role="tabpanel"
+              id="panel-body"
+              aria-labelledby="tab-body"
+              data-group="body"
+              hidden
+            ></div>
+            <div
+              role="tabpanel"
+              id="panel-color"
+              aria-labelledby="tab-color"
+              data-group="color"
+              hidden
+            ></div>
+            <div
+              role="tabpanel"
+              id="panel-face"
+              aria-labelledby="tab-face"
+              data-group="face"
+              hidden
+            ></div>
+            <div
+              role="tabpanel"
+              id="panel-head"
+              aria-labelledby="tab-head"
+              data-group="head"
+              hidden
+            ></div>
+            <div
+              role="tabpanel"
+              id="panel-outfit"
+              aria-labelledby="tab-outfit"
+              data-group="outfit"
+              hidden
+            ></div>
+          </div>
+
+          <div class="room-actions">
+            <button class="button quiet" type="button" data-surprise>Surprise me</button>
+            <button class="button quiet" type="button" data-reset>Back to the top hat</button>
+          </div>
+          <noscript
+            ><p class="note">
+              The wardrobe needs JavaScript. The pictures below show what Droppy can look like.
+            </p></noscript
+          >
+        </div>
+      </section>
+
+      <section class="chapter wrap" id="feelings" aria-labelledby="feelings-title">
+        <div class="chapter-head">
+          <h2 class="said tail-left" id="feelings-title">
+            Every feeling has a face. Even the grumpy&nbsp;ones.
+          </h2>
+          <p class="lede">
+            Each line Droppy says can carry a feeling, and its face follows: brows, lids, mouth, a
+            blush, tears, hearts on its glasses. Feelings fade in and out instead of snapping: from
+            calm it brightens quickly, and the stronger a feeling was, the slower it settles back.
+            Pick one to see it live.
+          </p>
+        </div>
+        <ul class="sheet feel-sheet">
+          <li>
+            <button type="button" data-sheet-feel="neutral">
+              <img
+                src="/sheet/feel-neutral.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Neutral</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="happy">
+              <img
+                src="/sheet/feel-happy.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Happy</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="excited">
+              <img
+                src="/sheet/feel-excited.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Excited</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="curious">
+              <img
+                src="/sheet/feel-curious.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Curious</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="surprised">
+              <img
+                src="/sheet/feel-surprised.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Surprised</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="thoughtful">
+              <img
+                src="/sheet/feel-thoughtful.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Thoughtful</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="sorry">
+              <img
+                src="/sheet/feel-sorry.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Sorry</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="playful">
+              <img
+                src="/sheet/feel-playful.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Playful</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="angry">
+              <img
+                src="/sheet/feel-angry.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Angry</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="furious">
+              <img
+                src="/sheet/feel-furious.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Furious</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="annoyed">
+              <img
+                src="/sheet/feel-annoyed.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Annoyed</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="disgusted">
+              <img
+                src="/sheet/feel-disgusted.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Disgusted</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="sick">
+              <img src="/sheet/feel-sick.png" alt="" width="192" height="192" loading="lazy" /><span
+                >Sick</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="scared">
+              <img
+                src="/sheet/feel-scared.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Scared</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="bored">
+              <img
+                src="/sheet/feel-bored.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Bored</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="confused">
+              <img
+                src="/sheet/feel-confused.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Confused</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="embarrassed">
+              <img
+                src="/sheet/feel-embarrassed.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Embarrassed</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="proud">
+              <img
+                src="/sheet/feel-proud.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Proud</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="nauseous">
+              <img
+                src="/sheet/feel-nauseous.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Nauseous</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="sly">
+              <img src="/sheet/feel-sly.png" alt="" width="192" height="192" loading="lazy" /><span
+                >Sly</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="mocking">
+              <img
+                src="/sheet/feel-mocking.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Mocking</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="sad">
+              <img src="/sheet/feel-sad.png" alt="" width="192" height="192" loading="lazy" /><span
+                >Sad</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="crying">
+              <img
+                src="/sheet/feel-crying.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Crying</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="worried">
+              <img
+                src="/sheet/feel-worried.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Worried</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="loving">
+              <img
+                src="/sheet/feel-loving.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Loving</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="laughing">
+              <img
+                src="/sheet/feel-laughing.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Laughing</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="sleepy">
+              <img
+                src="/sheet/feel-sleepy.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Sleepy</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="determined">
+              <img
+                src="/sheet/feel-determined.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Determined</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-feel="relieved">
+              <img
+                src="/sheet/feel-relieved.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Relieved</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="chapter wrap" id="hands" aria-labelledby="hands-title">
+        <div class="chapter-head">
+          <h2 class="said tail-left" id="hands-title">I notice your&nbsp;hands.</h2>
+          <p class="lede">
+            Point at Droppy and it looks up. Press it and it squashes; a few quick clicks tickle,
+            too many fluster it. Pick it up and it hangs from your grip and swings; shake it and it
+            lands dizzy, a little green. In the app the agent is told, so it can answer in a few
+            words, though never in the middle of something it’s saying.
+          </p>
+        </div>
+        <dl class="hand-list">
+          <div>
+            <dt>Point at it</dt>
+            <dd>It notices: eyes and brows up.</dd>
+          </div>
+          <div>
+            <dt>Click it quickly</dt>
+            <dd>Tickled, then flustered if you keep going.</dd>
+          </div>
+          <div>
+            <dt>Drag it</dt>
+            <dd>It hangs from where you hold it and swings with your hand.</dd>
+          </div>
+          <div>
+            <dt>Shake it</dt>
+            <dd>Dizzy: eyes going round, a little green.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="chapter wrap" id="shapes" aria-labelledby="shapes-title">
+        <div class="chapter-head">
+          <h2 class="said tail-left" id="shapes-title">
+            Not into drops? I also come as a cat, a dog, a hamster, a panda, an owl or a&nbsp;rat.
+          </h2>
+          <p class="lede">
+            Each animal comes in a few builds, with coats taken from photographs of the real animals
+            and its own face, whiskers where they belong. Drops come round, tall, jelly, cube,
+            trapezoid or star, in 13 colors, plus glass and rainbow. Then there are the hats,
+            hairstyles, glasses and outfits.
+          </p>
+        </div>
+        <ul class="sheet shape-sheet">
+          <li>
+            <button type="button" data-sheet-shape="drop">
+              <img
+                src="/sheet/shape-drop.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Drop</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="round">
+              <img
+                src="/sheet/shape-round.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Round</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="tall">
+              <img
+                src="/sheet/shape-tall.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Tall drop</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="jelly">
+              <img
+                src="/sheet/shape-jelly.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Jelly</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="cube">
+              <img
+                src="/sheet/shape-cube.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Cube</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="trapezoid">
+              <img
+                src="/sheet/shape-trapezoid.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Trapezoid</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="star">
+              <img
+                src="/sheet/shape-star.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Star</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="kitten">
+              <img
+                src="/sheet/shape-kitten.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Kitten</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="puppy">
+              <img
+                src="/sheet/shape-puppy.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Puppy</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="hamster">
+              <img
+                src="/sheet/shape-hamster.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Hamster</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="panda">
+              <img
+                src="/sheet/shape-panda.png"
+                alt=""
+                width="192"
+                height="192"
+                loading="lazy"
+              /><span>Panda</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="owl">
+              <img src="/sheet/shape-owl.png" alt="" width="192" height="192" loading="lazy" /><span
+                >Barn owl</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-sheet-shape="rat">
+              <img src="/sheet/shape-rat.png" alt="" width="192" height="192" loading="lazy" /><span
+                >Rat</span
+              >
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="chapter wrap" id="in-app" aria-labelledby="in-app-title">
+        <div class="chapter-head">
+          <h2 class="said tail-left" id="in-app-title">In the app, I live on my own&nbsp;page.</h2>
+          <p class="lede">
+            The Droppy page keeps the look, a name, what it should keep to and its bubble. Point at
+            a tile to try it on; choosing it keeps it. A chat can wear a look of its own.
+          </p>
+        </div>
+        <figure class="app-shot">
+          <img
+            src="/app/droppy-page.jpg"
+            srcset="/app/droppy-page-800.jpg 800w, /app/droppy-page.jpg 1600w"
+            sizes="(max-width: 900px) 100vw, 74rem"
+            alt="The Droppy page in the app: the companion’s portrait with an activity bubble reading Thinking, and the wardrobe’s Body tab with drops, cats, rats and mice, dogs and hamsters."
+            width="1600"
+            height="1000"
+            loading="lazy"
+          />
+          <figcaption class="note">Screenshot of Droppy 0.1.0.</figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter wrap close" aria-labelledby="meet-get">
+        <h2 class="said" id="meet-get">Take me&nbsp;home?</h2>
+        <div class="close-actions">
+          <a
+            class="button primary"
+            href="https://github.com/bigclumsypanda/droppy/releases/latest"
+            data-download="auto"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span data-download-label>Download Droppy</span
+            ><span class="meta" data-download-meta></span>
+          </a>
+          <a class="button quiet" href="/">What else it does</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>Droppy is free software under the GNU GPL, version 3 or later.</p>
+        <nav aria-label="Footer">
+          <a href="/">Home</a>
+          <a href="/inside/">Inside</a>
+          <a href="/download/">Download</a>
+          <a href="https://github.com/bigclumsypanda/droppy">Source</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pages/meet.ts"></script>
+  </body>
+</html>

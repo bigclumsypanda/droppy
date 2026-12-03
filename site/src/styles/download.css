@@ -1,0 +1,238 @@
+.dl {
+  padding-top: calc(var(--nav-h) + 3rem);
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+
+.dl-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.dl-droppy {
+  width: clamp(6rem, 14vw, 9rem);
+  height: auto;
+  flex: none;
+}
+
+.dl-head h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.dl-head .lede {
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  max-width: 38rem;
+}
+
+.systems {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.system {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.9rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.system[data-yours] {
+  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+}
+
+.system:not([data-yours]) .button.primary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+
+.system h2 {
+  font-size: 1.6rem;
+}
+
+.system-req {
+  color: var(--ink-2);
+}
+
+.install {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--ink-2);
+  font-size: 0.96rem;
+}
+
+.install strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.other,
+.checks {
+  margin-top: -2rem;
+}
+
+.setup {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.setup .said {
+  justify-self: start;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.steps-setup {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border-top: 1px solid var(--line-2);
+}
+
+.steps-setup li {
+  counter-increment: step;
+  padding: 1rem 1rem 0 0;
+}
+
+.steps-setup li + li {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+/* A real sequence: the setup's steps, numbered as the app numbers them. */
+.steps-setup h3::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+
+.steps-setup h3 {
+  font-size: 1.02rem;
+}
+
+.steps-setup small {
+  display: block;
+  margin: 0.2rem 0 0 2rem;
+  color: var(--ink-3);
+  font-weight: 450;
+  font-size: 0.8rem;
+}
+
+.steps-setup p {
+  margin-top: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+}
+
+.needs h2,
+.source h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.needs dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--line-2);
+}
+
+.needs dl div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.needs dt {
+  font-weight: 600;
+}
+
+.needs dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.source {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+}
+
+.source p {
+  color: var(--ink-2);
+}
+
+pre {
+  margin: 0;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--ground-deep);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .systems {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-setup {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-setup li,
+  .steps-setup li + li {
+    padding: 1rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .needs dl div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .dl-head {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+.dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 520px) {
+  .system .button {
+    white-space: normal;
+    text-align: left;
+  }
+}

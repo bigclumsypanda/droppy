@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inside Droppy: how the voice, the turns and the hands work</title>
+    <meta
+      name="description"
+      content="The small things inside Droppy: how its captions are timed, where speech runs, how messages reach a turn under way, how it uses your computer and what stays on it."
+    />
+    <meta name="theme-color" content="#0e0e13" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:title" content="Inside Droppy" />
+    <meta property="og:image" content="https://bigclumsypanda.github.io/droppy/og.png" />
+  </head>
+  <body class="inside has-droppy">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" aria-label="Site">
+      <a class="brand" href="/" translate="no"
+        ><img src="/logo.png" alt="" width="28" height="28" /> Droppy <small>Beta</small></a
+      >
+      <a class="link" href="/meet/">Meet Droppy</a>
+      <a class="link hide-narrow" href="/inside/">Inside</a>
+      <a class="link hide-narrow" href="https://github.com/bigclumsypanda/droppy">GitHub</a>
+      <a class="button primary small get" href="/download/">Download</a>
+    </header>
+
+    <main id="main" class="wrap doc">
+      <header class="doc-head">
+        <h1>Inside Droppy</h1>
+        <p class="lede">
+          The small decisions that make a voice assistant feel like it’s listening. Everything here
+          is how the beta works today; the source is on
+          <a href="https://github.com/bigclumsypanda/droppy">GitHub</a> if you want the rest.
+        </p>
+      </header>
+
+      <nav class="toc" aria-label="On this page">
+        <ol>
+          <li><a href="#speaking">Speaking</a></li>
+          <li><a href="#runs">Where speech runs</a></li>
+          <li><a href="#turns">Turns and interruptions</a></li>
+          <li><a href="#board">The whiteboard</a></li>
+          <li><a href="#hands">Using your computer</a></li>
+          <li><a href="#reading">Web, audio and video</a></li>
+          <li><a href="#kept">What’s kept, and where</a></li>
+          <li><a href="#built">Built with</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc-body">
+        <section id="speaking" aria-labelledby="speaking-title">
+          <h2 id="speaking-title">Speaking</h2>
+          <p>
+            Droppy speaks only what it passes to <code>say</code>. Each line is cut into sentences
+            while it streams in, voiced in order and queued with pauses a person would leave: a
+            short one between sentences, 0.3 to 0.6 seconds between lines, longer after a long line
+            or a question. A phrase in another language is read in that language; names and
+            abbreviations stay in the sentence. Sentences are leveled so none jumps out louder than
+            the rest.
+          </p>
+          <p>
+            Local voices don’t report when each word is said, so captions are timed by letters:
+            every word gets time in proportion to its letters, punctuation adds a short pause and
+            the first word waits for the voice’s lead-in. Type a line to see it timed the way the
+            app times it.
+          </p>
+
+          <div class="timeline panel" data-timeline>
+            <label for="timeline-input">A line Droppy might say</label>
+            <input
+              id="timeline-input"
+              name="line"
+              autocomplete="off"
+              data-timeline-input
+              value="Sure! I found three files, and the last one is the budget."
+            />
+            <div class="timeline-bar" data-timeline-bar aria-hidden="true"></div>
+            <p class="timeline-said">
+              <span class="said no-tail" data-timeline-said
+                >Sure! I found three files, and the last one is the budget.</span
+              >
+            </p>
+            <button class="button quiet small" type="button" data-timeline-play>
+              Show it at speaking pace
+            </button>
+          </div>
+
+          <ul class="facts">
+            <li>
+              You can talk over it. Its voice dips about 13 dB, like music under a sidechained
+              compressor, your words go to the turn under way, and its own voice coming back through
+              your speakers is ignored.
+            </li>
+            <li>
+              A line longer than 800 characters is cut at a sentence’s end, and the agent is told
+              the rest wasn’t heard, so it isn’t said twice.
+            </li>
+            <li>
+              A bubble by its face says what goes on in a word: Listening, Thinking, Reading,
+              Searching, Clicking, Observing and two dozen more.
+            </li>
+            <li>
+              Chat titles are written on your computer by a small model (Qwen3 0.6B on 8 CPU
+              threads, about 0.55 GB, loaded for one title and dropped). A request of 3 words or
+              fewer keeps its own words.
+            </li>
+          </ul>
+        </section>
+
+        <section id="runs" aria-labelledby="runs-title">
+          <h2 id="runs-title">Where speech runs</h2>
+          <p>
+            Where a model runs is a choice beside the model. Automatic takes CUDA or Metal first,
+            then a separate graphics card through DirectML with room for the model, else the CPU. It
+            never picks an integrated GPU on its own: those ran these models 4 to 9 times slower
+            than the processor.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Runs on</th>
+                  <th scope="col">Where</th>
+                  <th scope="col">What it carries</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">CPU</th>
+                  <td>Every computer</td>
+                  <td>Supertonic’s voices, Whisper and Parakeet, the title model</td>
+                </tr>
+                <tr>
+                  <th scope="row">DirectML</th>
+                  <td>Any DirectX 12 card on Windows: AMD, NVIDIA, Intel</td>
+                  <td>Whisper, Parakeet, Supertonic</td>
+                </tr>
+                <tr>
+                  <th scope="row">CUDA</th>
+                  <td>The first NVIDIA card</td>
+                  <td>OmniVoice and the GPU recognizer</td>
+                </tr>
+                <tr>
+                  <th scope="row">Metal</th>
+                  <td>A Mac with Apple Silicon</td>
+                  <td>OmniVoice and the GPU recognizer</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="facts">
+            <li>
+              One recognizer is loaded at a time. OmniVoice prepares only the chosen voice and gives
+              back the allocator’s cache: about 2.3 GB of video memory instead of 11.
+            </li>
+            <li>
+              A faster pace is a pitch-keeping stretch after the voice, because the voices swallow
+              words when hurried.
+            </li>
+            <li>
+              Seven voice effects (robot, alien, radio, echo, hall, chorus, underwater) are plain
+              Web Audio nodes after the voice, each brought back to the plain voice’s loudness; deep
+              and chipmunk are a pitch the voice itself applies. Each costs under 2% of real time,
+              and Whisper hears every one at full strength as well as the plain voice.
+            </li>
+            <li>
+              Speaking and listening switch off as a whole. With speaking off, answers become
+              captions at reading pace.
+            </li>
+          </ul>
+        </section>
+
+        <section id="turns" aria-labelledby="turns-title">
+          <h2 id="turns-title">Turns and interruptions</h2>
+          <p>
+            Every message for the agent and every stop goes through one small decision table, tested
+            rule by rule. A message you send while Droppy works joins a queue, and the running turn
+            takes it right after its current tool calls, the way Claude Code does, so you can steer
+            without starting over.
+          </p>
+          <ul class="facts">
+            <li>
+              Esc, a Stop button or taking over the mouse is a full stop: the turn ends, speech
+              ends, and the next turn is told once that you stopped it.
+            </li>
+            <li>
+              A command running in the foreground isn’t killed by a stop. It carries on as a
+              background job, and the next turn is told which commands went on.
+            </li>
+            <li>
+              Background jobs and reminders report back to their chat as news, never as a request
+              you made.
+            </li>
+            <li>
+              When a conversation reaches 90% of the model’s context, older messages are summarized
+              and the newest 20,000 tokens or so are kept whole, never cutting between a tool call
+              and its result.
+            </li>
+            <li>
+              After 5 to 7 quiet seconds of work, the next tool result reminds the agent to say a
+              few words, so you’re never left wondering.
+            </li>
+          </ul>
+        </section>
+
+        <section id="board" aria-labelledby="board-title">
+          <h2 id="board-title">The whiteboard</h2>
+          <p>
+            Droppy shows Markdown, code, diagrams, SVG, pictures, files, forms, choices,
+            pronunciations and whole HTML pages on the whiteboard under the chat. Imported pictures
+            and SVG are treated as untrusted and cleaned on every use; HTML runs in a sandboxed
+            frame with its own content policy.
+          </p>
+          <ul class="facts">
+            <li>
+              An action block shows one thing for you to do: a command shown exactly, a web page by
+              its full address, or a sign-in to an MCP server. Nothing runs until you press its
+              button, and the outcome goes back to the agent.
+            </li>
+            <li>
+              Each line it says is kept with the board it was said on. A strip of sections under its
+              words replays any line on its own.
+            </li>
+            <li>
+              While the window is hidden or minimized, Droppy answers by voice and shows only when
+              asked.
+            </li>
+          </ul>
+        </section>
+
+        <section id="hands" aria-labelledby="hands-title">
+          <h2 id="hands-title">Using your computer</h2>
+          <p>
+            On Windows Droppy reads windows through UI Automation and Windows OCR; on macOS through
+            the Accessibility API and Vision. While it works the glow and its label say so.
+          </p>
+          <ul class="facts">
+            <li>
+              The mouse moves the way a hand does, and clicks hold the button a moment, so even a
+              game drawing its own frames sees them.
+            </li>
+            <li>
+              After each action it waits for the window to settle, up to 1.3 seconds, then reads
+              only what changed.
+            </li>
+            <li>
+              Text is typed as real key presses in the window’s keyboard layout. When typing into a
+              drawn field, it checks first that the click opened it and reads back what it shows.
+            </li>
+            <li>
+              A program running with more rights than Droppy (as administrator) is refused before
+              anything is pressed.
+            </li>
+            <li>
+              It can point things out without touching the mouse: marks drawn on the screen stay at
+              least 6 seconds, until a few seconds after you move the mouse.
+            </li>
+            <li>The clipboard tool skips what a password manager marks private.</li>
+            <li>
+              Moving into the program it’s working in, or typing there, stops it as Esc does. Your
+              hands anywhere else don’t.
+            </li>
+          </ul>
+        </section>
+
+        <section id="reading" aria-labelledby="reading-title">
+          <h2 id="reading-title">Web, audio and video</h2>
+          <ul class="facts">
+            <li>
+              Search needs no key: results pages are read from Yahoo, Bing, DuckDuckGo and Wikipedia
+              in turn, a refusal told apart from a real “nothing found”, answers kept for 10
+              minutes. PDFs come back as text.
+            </li>
+            <li>
+              Audio and video files are heard a part at a time with the same recognizer: timed
+              phrases, and for video up to 16 frames on one numbered sheet, with their words read on
+              request. MP3, AAC, FLAC, Opus, WAV, MP4, MKV and WebM among others.
+            </li>
+            <li>
+              Observer mode hears what your computer plays and leaves Droppy’s own voice out on
+              Windows.
+            </li>
+          </ul>
+        </section>
+
+        <section id="kept" aria-labelledby="kept-title">
+          <h2 id="kept-title">What’s kept, and where</h2>
+          <ul class="facts">
+            <li>
+              Provider keys live only in a Stronghold vault whose password sits in your system’s
+              keyring, never in plain files, the database or chat history. MCP sign-in tokens live
+              there too.
+            </li>
+            <li>
+              Projects, chats and settings are one SQLite database on your computer; a project’s
+              files are kept once by their hash.
+            </li>
+            <li>
+              Deleting a chat deletes its messages, tool events and attachments, overwrites them on
+              disk and gives the space back.
+            </li>
+            <li>
+              Opening a project never opens your browser; you sign in to an MCP server when you
+              choose to.
+            </li>
+          </ul>
+        </section>
+
+        <section id="built" aria-labelledby="built-title">
+          <h2 id="built-title">Built with</h2>
+          <p>
+            Tauri 2 and Rust for the desktop, React and TypeScript for the interface, the pi agent
+            core for Droppy’s own agent and the Agent Client Protocol for agents like Claude Code.
+            The companion is a ray-marched shader with no 3D library. Speech engines run as separate
+            processes: OmniVoice in Python, the Whisper ear on candle, the DirectML engine on
+            sherpa-onnx.
+          </p>
+          <p>
+            Droppy is free software under the GNU General Public License, version 3 or later. Bug
+            reports, ideas and pull requests are welcome: start with
+            <a href="https://github.com/bigclumsypanda/droppy/blob/main/CONTRIBUTING.md"
+              >CONTRIBUTING.md</a
+            >.
+          </p>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>Droppy is free software under the GNU GPL, version 3 or later.</p>
+        <nav aria-label="Footer">
+          <a href="/">Home</a>
+          <a href="/meet/">Meet Droppy</a>
+          <a href="/download/">Download</a>
+          <a href="https://github.com/bigclumsypanda/droppy">Source</a>
+        </nav>
+      </div>
+    </footer>
+
+    <button
+      class="droppy"
+      type="button"
+      data-droppy
+      aria-label="Droppy, live on this page. Click it a few times, or drag it."
+    >
+      <img class="poster" src="/poster/droppy.png" alt="" width="480" height="480" />
+      <canvas aria-hidden="true"></canvas>
+    </button>
+
+    <script type="module" src="/src/pages/inside.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,236 @@
+.doc {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 44rem);
+  grid-template-areas:
+    "head head"
+    "toc body";
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  padding-top: calc(var(--nav-h) + 3.5rem);
+}
+
+.doc-head {
+  grid-area: head;
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.doc-head h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.doc-head .lede {
+  color: var(--ink-2);
+  font-size: 1.12rem;
+}
+
+.toc {
+  grid-area: toc;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  align-self: start;
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+
+.toc a {
+  display: block;
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--ink);
+}
+
+.toc a[aria-current="true"] {
+  color: var(--ink);
+  border-left-color: var(--accent);
+}
+
+.doc-body {
+  grid-area: body;
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 5rem);
+}
+
+.doc-body section {
+  display: grid;
+  min-width: 0;
+  gap: 1.1rem;
+}
+
+.doc-body h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.doc-body p {
+  color: var(--ink-2);
+  max-width: 68ch;
+}
+
+.doc-body p code,
+.facts code {
+  color: var(--accent-strong);
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.facts li {
+  position: relative;
+  padding: 0.8rem 0 0.8rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.99rem;
+}
+
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 1.35rem;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.timeline {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+}
+
+.timeline label {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+
+.timeline input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--ground-deep);
+  color: var(--ink);
+  font: inherit;
+}
+
+.timeline input:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+
+.timeline-bar {
+  display: flex;
+  gap: 2px;
+  min-height: 2.4rem;
+  overflow: hidden;
+}
+
+.timeline-bar span {
+  display: block;
+  align-content: center;
+  text-align: center;
+  line-height: 2.4rem;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--accent) 22%, var(--panel));
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.timeline-said {
+  min-height: 3.2em;
+}
+
+.timeline-said .said {
+  font-size: 0.95rem;
+}
+
+.timeline .button {
+  justify-self: start;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 0.7rem 0.8rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--ink-3);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+
+tbody th {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+td {
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .doc {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "toc" "body";
+  }
+
+  .toc {
+    position: static;
+  }
+
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    border-left: 0;
+  }
+
+  .toc a {
+    padding: 0.2rem 0;
+    border-left: 0;
+  }
+}

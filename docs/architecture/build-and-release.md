@@ -20,6 +20,10 @@ Cargo runs inside `src-tauri`, not with `--manifest-path` from the root: `src-ta
 
 The updater is on: `bundle.createUpdaterArtifacts` `true`, `plugins.updater.pubkey` the minisign public key, `APP_UPDATE_CONFIG.configured` `true`; the three go on and off together. Every release signs its update packages with the private half (repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the owner keeps the key outside the repository), and the publish job writes `latest.json`, which installed copies read from the latest release. Installed copies accept only packages signed with that key: losing or rotating it strands every installed copy. The repository must be public for installed copies to see updates.
 
+## Website
+
+`site/` is the website, https://bigclumsypanda.github.io/droppy/: its own package (Vite, plain TypeScript) that draws the live companion from the app's `src/` through the `@` alias. `.github/workflows/pages.yml` builds it and publishes it to GitHub Pages on a push to `main` that touches `site/` or `src/` (Pages source: GitHub Actions). Installer links, sizes and the version are read from `releases/latest` in the visitor's browser, so a release needs no rebuild; when the API does not answer, the buttons open the releases page. The film is `site/public/film/droppy.mp4` with its `poster.jpg`. ESLint and Knip skip `site/`; it is type-checked by its own build (`pnpm --dir site build`).
+
 ## Windows installer
 
 `pnpm build:installer` builds it here with the speech engines inside (`scripts/build-installer.mjs`: `pnpm voice:build`, the two GPU engine programs, OmniVoice's script and voice packs, `uv` and the Claude Code ACP adapter (downloaded once into `src-tauri/target/acp-adapter/`), staged in `src-tauri/target/installer-engines/` and laid beside `Droppy.exe` by a configuration merged over `tauri.conf.json` for that build only; `--stage` only stages). `pnpm tauri build --bundles nsis` (the release, without engines) gives `src-tauri/target/release/bundle/nsis/Droppy_<version>_x64-setup.exe`, per user, unsigned without a certificate.

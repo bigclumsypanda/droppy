@@ -1,0 +1,1186 @@
+/* ---------- Hero: the companion says the headline ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: min(100svh, 62rem);
+  padding-top: calc(var(--nav-h) + 3.25rem);
+  isolation: isolate;
+}
+
+/* A floor under the companion, the only light on the page: its own glow, low and wide. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 70%;
+  z-index: -1;
+  background: radial-gradient(60% 55% at 50% 72%, oklch(0.55 0.2 286 / 18%), transparent 70%);
+  pointer-events: none;
+}
+
+.hero-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.6rem;
+}
+
+.hero-said {
+  --tail: 1.5;
+  max-width: min(36rem, 100%);
+  font-size: clamp(1.3rem, 2.6vw, 1.95rem);
+  line-height: 1.25;
+  text-align: center;
+  font-weight: 650;
+}
+
+.hero-slot {
+  position: relative;
+  width: min(46vh, 25rem, 82vw);
+  aspect-ratio: 1;
+  margin-top: -0.4rem;
+}
+
+.hero-slot .droppy {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-hint {
+  position: absolute;
+  right: max(0px, calc(50% - 22rem));
+  bottom: 22%;
+  max-width: 10rem;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: left;
+  transition: opacity 300ms ease;
+}
+
+.hero-hint[data-done] {
+  opacity: 0;
+}
+
+.hero-below {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  padding-block: 1.6rem clamp(2rem, 6vh, 4rem);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.hero-lede {
+  max-width: 40rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  color: var(--ink-2);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .hero-hint {
+    display: none;
+  }
+
+  .hero-slot {
+    width: min(42vh, 82vw);
+  }
+}
+
+/* ---------- The film: the second screen, centered ---------- */
+
+.film-screen {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(3.5rem, 8vw, 6rem) 0;
+}
+
+.film {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  width: min(100%, 64rem, calc((100svh - var(--nav-h) - 8rem) * 16 / 9));
+  margin: 0;
+  text-align: center;
+}
+
+.film .film-frame {
+  width: 100%;
+}
+
+.film-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--ground-deep);
+  box-shadow: 0 40px 80px -40px oklch(0 0 0 / 85%);
+}
+
+.film-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The whole picture is the button; its sign sits low on the left, clear of the poster's own title. */
+.film-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0.9rem;
+  padding: clamp(0.8rem, 2.2vw, 1.4rem);
+  border: 0;
+  background: linear-gradient(transparent 55%, oklch(0.08 0.01 286 / 70%));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.film-play-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(3rem, 5.5vw, 4.2rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 30px -8px oklch(0.55 0.2 286 / 70%);
+  transition: transform 160ms var(--ease-out);
+}
+
+.film-play-icon svg {
+  width: 42%;
+  height: 42%;
+  margin-left: 6%;
+}
+
+.film-play-text {
+  padding-bottom: 0.35rem;
+  font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+  font-weight: 650;
+  text-shadow: 0 1px 8px oklch(0 0 0 / 60%);
+}
+
+.film-play-text .meta {
+  margin-left: 0.35rem;
+  color: var(--ink-2);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .film-play:hover .film-play-icon {
+    transform: scale(1.05);
+  }
+}
+
+.film-play:active .film-play-icon {
+  transform: scale(0.96);
+}
+
+.film-play:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Headlines Droppy says ---------- */
+
+.chapter-head .said {
+  justify-self: start;
+}
+
+/* Said by the companion at eye level on the right, so the tail leans its way. */
+.chapter-head .said::after,
+.close .said::after {
+  display: block;
+}
+
+/* ---------- Voice ---------- */
+
+.voice-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.voice-player {
+  display: grid;
+  align-content: start;
+  gap: 1.4rem;
+}
+
+.voice-line {
+  min-height: 7.6rem;
+}
+
+.voice-caption {
+  font-size: clamp(1.02rem, 1.6vw, 1.22rem);
+  line-height: 1.4;
+}
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.voice-controls [data-voice-duck][data-held] {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+}
+
+.duck-note {
+  min-height: 1.4em;
+}
+
+/* One section per line said, as wide as its words: a waveform seeded by its words, a look, not the sound. */
+.said-strip {
+  display: flex;
+  gap: 4px;
+  height: 34px;
+  align-items: center;
+}
+
+.said-strip .section {
+  height: 100%;
+  border-radius: 2px;
+  background: oklch(1 0 0 / 4%);
+  overflow: hidden;
+}
+
+.said-strip svg {
+  width: 100%;
+  height: 100%;
+}
+
+.said-strip path {
+  fill: var(--ink-3);
+  transition: fill 200ms ease;
+}
+
+.said-strip .section[data-sounding] path {
+  fill: var(--accent);
+}
+
+.voice-pickers {
+  display: grid;
+  align-content: start;
+  gap: 1.35rem;
+}
+
+.voice-pickers legend small {
+  margin-left: 0.4rem;
+  color: var(--ink-3);
+  font-weight: 450;
+}
+
+.deck-note {
+  max-width: 46rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 860px) {
+  .voice-deck {
+    grid-template-columns: 1fr;
+  }
+
+  .voice-line {
+    min-height: 0;
+  }
+}
+
+/* ---------- Whiteboard ---------- */
+
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas:
+    "ask ask"
+    "board says"
+    "cap cap";
+  gap: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+}
+
+.turn-ask {
+  grid-area: ask;
+}
+
+.turn-ask,
+.work-ask {
+  justify-self: end;
+  max-width: 34rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.you {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.turn-board {
+  grid-area: board;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.turn-says {
+  grid-area: says;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.turn figcaption {
+  grid-area: cap;
+}
+
+.says {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.says .said {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.says li {
+  transition: opacity 300ms ease;
+}
+
+.says li[data-waiting] {
+  opacity: 0.18;
+}
+
+.git text {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 550;
+  fill: var(--paper-ink-2);
+}
+
+.git .tag {
+  fill: var(--paper-ink);
+  font-weight: 650;
+}
+
+.git .prime {
+  font-size: 13px;
+  fill: var(--paper-ink-2);
+}
+
+.git .lane-note {
+  fill: var(--paper-ink-2);
+}
+
+.git .edge {
+  fill: none;
+  stroke: var(--paper-ink-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.git .edge.accent {
+  stroke: oklch(0.5 0.2 286);
+}
+
+.git .c {
+  stroke: var(--paper);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.git .main {
+  fill: oklch(0.35 0.03 286);
+}
+
+.git .feat {
+  fill: oklch(0.55 0.2 286);
+}
+
+.git .merge {
+  fill: var(--paper);
+  stroke: oklch(0.5 0.2 286);
+  stroke-width: 4;
+}
+
+/* Drawing: each step's lines draw, then its commits land. */
+.git[data-drawing] .step:not([data-drawn]) {
+  opacity: 0;
+}
+
+.git[data-drawing] .step[data-drawn] .edge {
+  animation: draw 700ms var(--ease-in-out) both;
+}
+
+.git[data-drawing] .step[data-drawn] .c,
+.git[data-drawing] .step[data-drawn] text {
+  animation: land 360ms var(--ease-out) both;
+  animation-delay: 420ms;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .git[data-drawing] .step[data-drawn] .edge,
+  .git[data-drawing] .step[data-drawn] .c,
+  .git[data-drawing] .step[data-drawn] text {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .turn {
+    grid-template-columns: 1fr;
+    grid-template-areas: "ask" "board" "says" "cap";
+  }
+}
+
+/* ---------- Folder ---------- */
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(15rem, 1fr);
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.work-log {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 6.6rem 7.6rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius);
+  background: oklch(1 0 0 / 3%);
+  transition:
+    opacity 220ms ease,
+    background-color 220ms ease;
+}
+
+.steps li[data-waiting] {
+  opacity: 0.25;
+}
+
+.steps li[data-now] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.steps .act {
+  color: var(--ink-2);
+  font-weight: 550;
+}
+
+.steps code {
+  color: var(--accent-strong);
+}
+
+.steps .arg {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps .out {
+  color: var(--ink-3);
+  font-size: 0.82rem;
+}
+
+.steps li[data-refused] .act,
+.steps li[data-refused] code,
+.steps li[data-refused] .arg {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--stop);
+}
+
+.steps li[data-refused] .out {
+  color: var(--stop);
+}
+
+.work-said .said {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.switches {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.switches-title {
+  font-weight: 650;
+}
+
+.switches ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.switches label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+input[role="switch"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 2.4rem;
+  height: 1.35rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.35rem - 6px);
+  height: calc(1.35rem - 6px);
+  border-radius: 50%;
+  background: var(--ink-2);
+  transition:
+    transform 180ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+input[role="switch"]:checked {
+  background: var(--accent);
+}
+
+input[role="switch"]:checked::after {
+  background: var(--accent-ink);
+  transform: translateX(1.05rem);
+}
+
+@media (max-width: 860px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+
+  .steps li {
+    grid-template-columns: 5.6rem minmax(0, 1fr) auto;
+  }
+
+  .steps code {
+    display: none;
+  }
+}
+
+/* ---------- Computer use ---------- */
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 1.5rem;
+  align-items: end;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.desk-screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, oklch(0.3 0.04 250), oklch(0.22 0.03 290));
+}
+
+.win {
+  position: absolute;
+  left: 9%;
+  top: 10%;
+  width: 52%;
+  height: 74%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: oklch(0.985 0.003 286);
+  color: oklch(0.25 0.02 286);
+  box-shadow: 0 18px 40px -18px oklch(0 0 0 / 70%);
+}
+
+.win-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.7rem;
+  background: oklch(0.93 0.006 286);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.win-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.win-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: oklch(0.8 0.01 286);
+}
+
+.win-body {
+  padding: 0.9rem 1rem;
+  font-size: clamp(0.72rem, 1.3vw, 0.92rem);
+}
+
+.win-title {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.win-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.win-list li::marker {
+  color: oklch(0.55 0.2 286);
+}
+
+.win-list .caret::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.12em;
+  background: currentColor;
+}
+
+/* The app's glow is a still edge (anything animated across a whole screen costs the GPU every frame). Here it lines
+   the visitor's own window while Droppy works in the picture. */
+.desk-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--voice) 75%, transparent),
+    inset 0 0 28px 4px color-mix(in oklab, var(--voice) 32%, transparent);
+  pointer-events: none;
+}
+
+.glow-label {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  translate: -50% 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius);
+  background: oklch(0.2 0.01 280 / 0.9);
+  color: var(--ink);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px oklch(0 0 0 / 40%));
+  translate: 78% 68%;
+  pointer-events: none;
+}
+
+.desk-buddy {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  width: 16%;
+  height: auto;
+  transition: translate 900ms var(--ease-in-out);
+}
+
+.desk-side {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.desk-status {
+  min-height: 3em;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .desk {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Observer ---------- */
+
+.frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.frame {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.frame .kind {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+.shot {
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.shot-code {
+  overflow: hidden;
+  padding: 0.8rem 0.9rem;
+}
+
+.shot-code code {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.7rem;
+  line-height: 1.75;
+  white-space: pre;
+}
+
+.shot-code .ln {
+  display: inline-block;
+  width: 2em;
+  color: var(--ink-3);
+}
+
+.shot-code .err {
+  color: var(--ink);
+  text-decoration: underline wavy var(--stop);
+  text-underline-offset: 3px;
+}
+
+.shot-video {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: oklch(0.12 0.01 286);
+}
+
+.shot-video b {
+  width: 0;
+  height: 0;
+  border-left: 18px solid oklch(1 0 0 / 70%);
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+}
+
+.shot-video .vid-title {
+  position: absolute;
+  left: 6%;
+  top: 9%;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.shot-video i {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 10%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--stop) 62%, oklch(1 0 0 / 20%) 62%);
+}
+
+.frame-says {
+  align-self: center;
+}
+
+.frame-says .said {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .frames {
+    grid-template-columns: 1fr;
+  }
+
+  .shot {
+    max-width: 22rem;
+  }
+}
+
+/* ---------- Knock ---------- */
+
+.knock-try {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(2rem, 5vw, 3.5rem) 1.25rem;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.knock-prompt {
+  font-size: 1.05rem;
+}
+
+.caps {
+  display: flex;
+  gap: clamp(0.6rem, 2vw, 1.1rem);
+}
+
+/* Three keycaps that go down as the knock lands. */
+.caps i {
+  display: grid;
+  place-items: center;
+  width: clamp(4.2rem, 11vw, 6.2rem);
+  aspect-ratio: 1.25;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: linear-gradient(var(--raised), var(--panel));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 8%),
+    0 6px 0 oklch(0.12 0.01 286),
+    0 10px 18px -6px oklch(0 0 0 / 60%);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+  font-style: normal;
+  font-weight: 600;
+  transition:
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out),
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.caps i[data-on] {
+  transform: translateY(5px);
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 8%),
+    0 1px 0 oklch(0.12 0.01 286),
+    0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caps i[data-on] {
+    transform: none;
+  }
+}
+
+.keys {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.keys li {
+  display: grid;
+  grid-template-columns: minmax(12rem, auto) 1fr;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.keys .combo {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .keys li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+/* The launcher bar: it floats over everything, so it is glass. */
+.launcher {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: start center;
+  padding: 22vh var(--gutter) 0;
+  background: oklch(0.1 0.01 286 / 40%);
+  overscroll-behavior: contain;
+}
+
+.launcher[hidden] {
+  display: none;
+}
+
+.launcher-bar {
+  width: min(40rem, 100%);
+  padding: 0.6rem;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--raised) 78%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 9%),
+    0 30px 70px -20px oklch(0 0 0 / 80%);
+  animation: bar-in 180ms var(--ease-out);
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher-bar {
+    animation: none;
+  }
+}
+
+.launcher-bar input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  outline: none;
+}
+
+.launcher-bar input::placeholder {
+  color: var(--ink-3);
+}
+
+.launcher-hint {
+  padding: 0.25rem 0.8rem 0.35rem;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.launcher-reply {
+  margin: 0.4rem 0.4rem 0.2rem;
+  font-size: 0.92rem;
+}
+
+/* ---------- Privacy ---------- */
+
+.flows {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--line-2);
+}
+
+.flow {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 1.5rem 1.5rem 1.5rem 0;
+}
+
+.flow + .flow {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.flow h3 {
+  font-size: 1.02rem;
+}
+
+.flow.here h3 {
+  color: var(--accent-strong);
+}
+
+.flow ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.96rem;
+}
+
+.flow.here ul {
+  color: var(--ink);
+}
+
+.brains {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.brains h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.02rem;
+}
+
+.brains p {
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .flows,
+  .brains {
+    grid-template-columns: 1fr;
+  }
+
+  .flow,
+  .flow + .flow {
+    padding: 1.25rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* ---------- Close ---------- */
+
+.close {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+  text-align: center;
+}
+
+.close .said {
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  line-height: 1.25;
+}
+
+.close-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.close-note {
+  max-width: 36rem;
+}
+
+/* Until its words are split and spoken, the headline waits in an open bubble; it shows anyway if the script never runs. */
+.speaks [data-say-hero]:not([data-speaking]) {
+  color: transparent;
+  animation: unsaid 0.3s ease 3s forwards;
+}
+
+@keyframes unsaid {
+  to {
+    color: var(--caption-ink);
+  }
+}
+
+/* Grid tracks never grow past the window on narrow screens. */
+.hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 640px) {
+  .hero-slot {
+    width: min(42vh, 100%);
+  }
+}
