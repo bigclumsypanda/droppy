@@ -110,6 +110,23 @@ describe("PiAgentEngine", () => {
     expect(replay?.type === "replay" ? replay.replay.messages.map((message) => message["role"]) : []).toEqual(["user", "assistant", "toolResult", "assistant"]);
   });
 
+  it("can show the remaining file when the provider puts its announcement in a separate step", async () => {
+    const executed: string[] = [];
+    const goesOn = (onlySaid: boolean): string | null => onlySaid ? "Show the remaining file now." : null;
+
+    const harness = createHarness([
+      fauxAssistantMessage(fauxToolCall("show_file", { value: "first.mp3" })),
+      fauxAssistantMessage(fauxToolCall("say", { value: "I'll show the other file." })),
+      fauxAssistantMessage(fauxToolCall("show_file", { value: "second.mp3" })),
+      fauxAssistantMessage(""),
+    ], { tools: [textTool("say", () => executed.push("say")), textTool("show_file", () => executed.push("show_file"))] });
+
+    const events = await harness.run({ goesOn });
+
+    expect(executed).toEqual(["show_file", "say", "show_file"]);
+    expect(events.at(-1)).toMatchObject({ type: "completed", toolCalls: 3 });
+  });
+
   it("ends quietly when the provider replies with nothing after tools: only say is heard, so no written summary is asked for", async () => {
     const executed: string[] = [];
 

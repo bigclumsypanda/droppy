@@ -1,7 +1,7 @@
 import type { AfterToolCallContext, AfterToolCallResult } from "@earendil-works/pi-agent-core";
 
 import { WHITEBOARD_UNSEEN } from "../../Config/AgentInstructions";
-import { NEW_WHITEBOARD_TOOL, PRESENTATION_TOOL_NAMES, SHOWING_TOOL_PREFIX } from "../../Config/PresentationToolConfig";
+import { NEW_WHITEBOARD_TOOL, PRESENTATION_TOOL_NAMES, SAY_TOOL, SHOWING_TOOL_PREFIX } from "../../Config/PresentationToolConfig";
 
 /**
  * A step that spoke (`say`) and only showed (`show_*`) has answered: the run ends there. A step that only shows goes on
@@ -36,14 +36,15 @@ export class PiPresentationTurnEnd
   }
 
   /** Merged with whatever the other after-call hooks decided. */
-  static merge(context: AfterToolCallContext, result: AfterToolCallResult | undefined, goesOn?: () => string | null): AfterToolCallResult | undefined
+  static merge(context: AfterToolCallContext, result: AfterToolCallResult | undefined, goesOn?: (onlySaid: boolean) => string | null): AfterToolCallResult | undefined
   {
     if (!PiPresentationTurnEnd.ends(context) || PiPresentationTurnEnd.unseen(context)) {
       return result;
     }
 
     // The step ends only when all its calls say so: keeping its `say` going keeps the step going.
-    const reminder = context.toolCall.name === "say" ? goesOn?.() ?? null : null;
+    const onlySaid = context.assistantMessage.content.every((block) => block.type !== "toolCall" || block.name === SAY_TOOL);
+    const reminder = context.toolCall.name === SAY_TOOL ? goesOn?.(onlySaid) ?? null : null;
 
     if (reminder === null) {
       return { ...result, terminate: true };

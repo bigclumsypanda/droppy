@@ -1,13 +1,6 @@
 import { TALKING_TOOL_NAMES, WORK_NUDGE, WORK_UNHEARD } from "@/Application/Agents/Config/TurnContinuationConfig";
 import type { DroppyAgentEvent } from "@/Application/Agents/Types/DroppyAgentEvent";
 
-/**
- * A step that only speaks ends a plain conversational turn at once (no extra request). Once the turn has worked, such a
- * step is a comment on the work, so the turn goes on and the agent is reminded once; done, it answers with nothing, and
- * a second such step in a row ends the turn. Text only after work went unheard (`unheard`), unless it follows the
- * reminder: the agent had just spoken, so its text is a "done" or its answer again (a model cannot answer with nothing),
- * and told it went unheard it said the whole answer a second time.
- */
 export class WorkTurn
 {
   private working = false;
@@ -22,8 +15,8 @@ export class WorkTurn
     }
   }
 
-  readonly goesOn = (): string | null => {
-    if (!this.working || this.reminded) {
+  readonly goesOn = (onlySaid = false): string | null => {
+    if (this.reminded || (!this.working && !onlySaid)) {
       return null;
     }
 

@@ -56,6 +56,17 @@ describe("WorkTurn", () => {
 
     expect(turn.goesOn()).toBeNull();
   });
+
+  it("allows Pi to follow a speech-only step with a promised action even before any work", () => {
+    const turn = new WorkTurn();
+
+    turn.heard(requested("show_file"));
+    turn.heard(requested("say"));
+
+    expect(turn.goesOn(true)).toBe(WORK_NUDGE);
+    expect(turn.goesOn(true)).toBeNull();
+    expect(turn.unheard()).toBeNull();
+  });
 });
 
 describe("PiRunTracker step budget", () => {

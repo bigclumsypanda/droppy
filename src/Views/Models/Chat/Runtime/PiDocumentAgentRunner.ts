@@ -309,8 +309,7 @@ export function createPiDocumentAgentRunner(dependencies: PiDocumentAgentRunnerD
               ...(dependencies.pictures === undefined ? {} : { picturesKept: dependencies.pictures }),
               ...(config.stepLimit === null ? {} : { maxSteps: config.stepLimit }),
               abortSignal: controller.signal,
-              // A step that only spoke goes on in observer mode or after work on the user's screen, the agent reminded why.
-              goesOn: () => observer?.goesOn() ?? work?.goesOn() ?? null,
+              goesOn: (onlySaid) => observer?.goesOn() ?? work?.goesOn(onlySaid) ?? null,
               // Likewise after a step that wrote only text: it goes on once, the agent told it went unheard.
               unheard: () => observer?.unheard() ?? work?.unheard() ?? null,
               ...(dependencies.voiceQuietSince === undefined ? {} : { quietSince: dependencies.voiceQuietSince }),
