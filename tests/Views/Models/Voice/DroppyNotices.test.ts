@@ -11,6 +11,7 @@ describe("DroppyNotices", () => {
   let current = DEFAULT_SPEECH_PREFERENCE;
   let answering = false;
   let listeners: (() => void)[] = [];
+  let hushes: boolean[] = [];
 
   /** The agent starts or stops thinking and speaking. */
   const answer = (on: boolean): void => {
@@ -38,6 +39,7 @@ describe("DroppyNotices", () => {
           listeners = listeners.filter((other) => other !== listener);
         };
       },
+      hush: (on) => void hushes.push(on),
     });
 
   beforeEach(() => {
@@ -46,6 +48,7 @@ describe("DroppyNotices", () => {
     current = DEFAULT_SPEECH_PREFERENCE;
     answering = false;
     listeners = [];
+    hushes = [];
   });
 
   afterEach(() => vi.useRealTimers());
@@ -76,6 +79,7 @@ describe("DroppyNotices", () => {
     told.dragged({ from: "bottom", to: "left", shaken: false });
     vi.advanceTimersByTime(DROPPY_NOTICE_SETTLE.moved);
     answer(true);
+    expect(hushes).toEqual([true]);
 
     // Small corrections while it thinks and speaks: not told, not queued.
     told.poked(true, 10_000);
@@ -84,6 +88,7 @@ describe("DroppyNotices", () => {
     vi.advanceTimersByTime(20_000);
     answer(false);
     expect(told.current).toBe("resting");
+    expect(hushes).toEqual([true, false]);
 
     told.dragged({ from: "top", to: "bottom", shaken: true });
     vi.advanceTimersByTime(DROPPY_NOTICE_REST);

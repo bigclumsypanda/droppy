@@ -171,6 +171,7 @@ export class DroppyNotices
     }
 
     this.state = "answering";
+    this.answer.hush(true);
     this.answered = this.answer.answering();
     this.unwatch = this.answer.watch(() => this.heard());
     this.navigator.ask({ text: INTERACTION_NOTICES.told(told), picture: null, newChat: false, notice: true, opens });
@@ -200,6 +201,7 @@ export class DroppyNotices
   {
     this.unwatch?.();
     this.unwatch = null;
+    this.answer.hush(false);
     this.state = "resting";
     clearTimeout(this.timer);
 

@@ -127,7 +127,7 @@ export function VoiceWhiteboard({
   const running = useAuiState((state) => state.thread.isRunning);
   const [notifyArmed, setNotifyArmed] = useState(false);
   const wasRunning = useRef(running);
-  const phase: VoicePhase = running && snapshot.phase !== "speaking" ? "thinking" : snapshot.phase;
+  const phase: VoicePhase = running && !voice.hushed && snapshot.phase !== "speaking" ? "thinking" : snapshot.phase;
   // Between its sentences it is working again.
   const saying = useCallback(() => BubbleActivity.said(voice.snapshot().sentences, voice.agent.now()) !== null, [voice]);
   const doing = useActivityWords(voice.activity, { working: phase === "thinking" || phase === "speaking", dictating: BubbleActivity.dictating(snapshot.heard), here: !away, saying });

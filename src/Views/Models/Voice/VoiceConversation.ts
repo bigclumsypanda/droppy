@@ -46,10 +46,12 @@ export class VoiceConversation
   private replaying = false;
   /** `watch_screen`: such a turn holds no floor of its own. */
   private watching = false;
+  private quietNext = false;
   private readonly turns = new SpokenTurns();
   private detachTap: (() => void) | null = null;
   private readonly followed = new FollowedTurn();
   readonly activity = new AgentActivity();
+  hushed = false;
 
   constructor(speech: SpeechPort, preference: () => SpeechPreference, heardAudio: HeardAudioRelay, notes: ConversationNotes)
   {
@@ -58,7 +60,10 @@ export class VoiceConversation
     this.outbox = new UtteranceOutbox(heardAudio, preference);
 
     this.agent = new AgentVoice(speech, preference, {
-      said: (sentence, clock) => this.store.say(sentence, clock),
+      said: (sentence, clock) => {
+        this.hushed = false;
+        this.store.say(sentence, clock);
+      },
       cues: (cues) => this.store.update({ cues }),
       idle: () => this.settle(),
     });
@@ -164,6 +169,11 @@ export class VoiceConversation
     void this.agent.replay(line).then(() => this.settle());
   }
 
+  hush(on: boolean): void
+  {
+    this.quietNext = on && !this.running;
+  }
+
   dispose(): void
   {
     this.detachTap?.();
@@ -188,15 +198,23 @@ export class VoiceConversation
       this.closing = false;
       this.replaying = false;
       this.watching = false;
+      this.hushed = this.quietNext;
+      this.quietNext = false;
       this.agent.begin();
       this.ear.follow(true);
-      this.store.update({ phase: "thinking", sentences: [], error: null });
+      this.store.update({ phase: this.hushed ? this.store.current.phase : "thinking", sentences: [], error: null });
 
       return;
     }
 
     if (signal.kind === "event") {
       this.closing ||= signal.event.type === "tool-requested" && signal.event.toolName === STOP_LISTENING_TOOL;
+
+      if (this.hushed && signal.event.type === "steered") {
+        this.hushed = false;
+        this.store.update({ phase: "thinking" });
+      }
+
       this.agent.handle(signal.event);
       this.watch(signal.event);
 
@@ -206,6 +224,12 @@ export class VoiceConversation
     this.running = false;
     this.watching = false;
     this.turns.turnEnded();
+
+    if (this.hushed) {
+      this.hushed = false;
+      this.store.update({});
+    }
+
     // The last sentences may still be in synthesis: settle once they are queued (playback ending settles too).
     void this.agent.end(() => !this.running).then(() => this.settle());
   }

@@ -3,4 +3,6 @@ export interface DroppyAnswerWatch
 {
   answering(): boolean;
   watch(listener: () => void): () => void;
+  /** A turn the deed begins does not look busy until Droppy speaks. */
+  hush(on: boolean): void;
 }

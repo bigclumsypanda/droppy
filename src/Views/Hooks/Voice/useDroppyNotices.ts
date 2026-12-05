@@ -18,9 +18,10 @@ export function useDroppyNotices(overlay: OverlayPort, settings: SpeechSettingsS
       answering: () => {
         const phase = voice.snapshot().phase;
 
-        return phase === "thinking" || phase === "speaking";
+        return phase === "thinking" || phase === "speaking" || voice.hushed;
       },
       watch: (listener) => voice.subscribe(listener),
+      hush: (on) => voice.hush(on),
     }), [navigator, settings, voice]);
 
   useEffect(() => {

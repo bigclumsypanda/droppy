@@ -168,7 +168,7 @@ describe("automated accessibility invariants (axe-like)", () => {
         store={store}
         runner={new FakeRunner()}
         navigator={new ChatNavigator()}
-        droppyNotices={new DroppyNotices(new SpeechSettingsStore(null), new ChatNavigator(), { answering: () => false, watch: () => () => undefined })}
+        droppyNotices={new DroppyNotices(new SpeechSettingsStore(null), new ChatNavigator(), { answering: () => false, watch: () => () => undefined, hush: () => undefined })}
         modelCatalog={new PiChatModelCatalog(configuredProvider())}
         onOpenAiSettings={() => undefined}
         voice={new VoiceConversation(new MockNativeBridge(), () => DEFAULT_SPEECH_PREFERENCE, new HeardAudioRelay(), new ConversationNotes())}
