@@ -70,7 +70,7 @@ function SwitchButton({ which, state, share, icons, onToggle }: {
       title={status}
       disabled={turning}
       className={cn(
-        "flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-progress",
+        "flex h-7 items-center gap-1.5 rounded-full px-3 text-xs @max-[50rem]/header:px-2.5 font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-progress",
         on && "bg-background text-foreground shadow-xs",
       )}
       onClick={() => onToggle(which)}
@@ -78,9 +78,12 @@ function SwitchButton({ which, state, share, icons, onToggle }: {
       data-state={state}
     >
       {state === "starting" && percent !== null && <LoadRing share={share ?? 0} />}
-      {((state === "starting" && percent === null) || state === "stopping") && <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
-      {!turning && (on ? <OnIcon aria-hidden="true" className="size-3.5 shrink-0" /> : <OffIcon aria-hidden="true" className="size-3.5 shrink-0" />)}
-      <span className="tabular-nums">{state === "starting" && percent !== null ? t("switches.percent", { percent }) : label}</span>
+      {((state === "starting" && percent === null) || state === "stopping") && (
+        <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none @max-[50rem]/header:size-4" />
+      )}
+      {!turning
+        && (on ? <OnIcon aria-hidden="true" className="size-3.5 shrink-0 @max-[50rem]/header:size-4" /> : <OffIcon aria-hidden="true" className="size-3.5 shrink-0 @max-[50rem]/header:size-4" />)}
+      <span className="tabular-nums @max-[50rem]/header:sr-only">{state === "starting" && percent !== null ? t("switches.percent", { percent }) : label}</span>
     </button>
   );
 }
@@ -88,7 +91,7 @@ function SwitchButton({ which, state, share, icons, onToggle }: {
 function LoadRing({ share }: { readonly share: number })
 {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0 -rotate-90">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0 -rotate-90 @max-[50rem]/header:size-4">
       <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, Math.max(0, share)))} />
     </svg>

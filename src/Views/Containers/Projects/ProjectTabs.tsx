@@ -24,12 +24,12 @@ export function ProjectTabs(properties: {
   const away = properties.log?.open === true;
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden px-4 pt-3">
+    <div className="@container/header flex shrink-0 items-center justify-between gap-3 overflow-hidden px-4 pt-3">
       <div
         role="tablist"
         aria-label={t("tabs.label")}
         className={cn(
-          "flex max-w-[48rem] items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5 transition-[opacity,translate,max-width] duration-300 ease-out motion-reduce:transition-none",
+          "flex min-w-0 max-w-[48rem] items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5 transition-[opacity,translate,max-width] duration-300 ease-out motion-reduce:transition-none",
           away && "pointer-events-none min-w-0 max-w-0 -translate-x-6 overflow-hidden opacity-0",
         )}
         inert={away}
@@ -46,14 +46,14 @@ export function ProjectTabs(properties: {
               role="tab"
               aria-selected={selected}
               className={cn(
-                "flex h-7 max-w-48 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                "flex h-7 min-w-0 max-w-32 items-center gap-1.5 rounded-full px-3 text-xs @max-[50rem]/header:px-2.5 font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                 selected && "bg-background text-foreground shadow-xs",
               )}
               onClick={() => properties.onTab(value)}
               data-testid={`project-tab-${value}`}
             >
-              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="truncate">{label}</span>
+              <Icon aria-hidden="true" className="size-3.5 shrink-0 @max-[50rem]/header:size-4" />
+              <span className="truncate @max-[50rem]/header:sr-only">{label}</span>
             </button>
           );
         })}
@@ -87,14 +87,14 @@ function LogButton({ open, onToggle }: { readonly open: boolean; readonly onTogg
         aria-label={label}
         title={label}
         className={cn(
-          "flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "flex h-7 items-center gap-1.5 rounded-full px-3 text-xs @max-[50rem]/header:px-2.5 font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           open && "bg-background text-foreground shadow-xs",
         )}
         onClick={onToggle}
         data-testid="chat-log-toggle"
       >
-        <ScrollText aria-hidden="true" className="size-3.5 shrink-0" />
-        <span>{t("chatLog.button")}</span>
+        <ScrollText aria-hidden="true" className="size-3.5 shrink-0 @max-[50rem]/header:size-4" />
+        <span className="@max-[50rem]/header:sr-only">{t("chatLog.button")}</span>
       </button>
     </div>
   );
