@@ -27,14 +27,28 @@ export function ChatLog({ onOpenImage }: { readonly onOpenImage: (attachment: Ch
   const entries = useMemo(() => ChatLogTimeline.of(messages), [messages]);
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     const element = scroller.current;
+    const content = list.current;
 
-    if (element !== null && pinned.current) {
-      element.scrollTop = element.scrollHeight;
+    if (element === null || content === null) {
+      return;
     }
-  }, [entries]);
+
+    const follow = (): void => {
+      if (pinned.current) {
+        element.scrollTop = element.scrollHeight;
+      }
+    };
+
+    follow();
+    const observer = new ResizeObserver(follow);
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
@@ -49,9 +63,9 @@ export function ChatLog({ onOpenImage }: { readonly onOpenImage: (attachment: Ch
       data-testid="chat-log"
     >
       {entries.length === 0 && <p className="grid h-full place-items-center text-sm text-muted-foreground">{t("chatLog.empty")}</p>}
-      <ol className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-6">
+      <ol ref={list} className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-6">
         {entries.map((entry) => (
-          <li key={entry.message.id} className="duration-300 animate-in fade-in-0 motion-reduce:animate-none">
+          <li key={entry.message.id} className="duration-300 animate-in fade-in-0 [contain-intrinsic-size:auto_240px] [content-visibility:auto] motion-reduce:animate-none">
             {entry.kind === "user" ? <UserEntry message={entry.message} onOpenImage={onOpenImage} /> : <AssistantEntry message={entry.message} items={entry.items} />}
           </li>
         ))}
@@ -109,7 +123,7 @@ function AttachmentTile({ attachment, onOpen }: { readonly attachment: ChatAttac
       title={attachment.name}
       aria-label={t("chat.openImage", { name: attachment.name })}
     >
-      <img src={url} alt={attachment.name} className="h-24 max-w-48 object-cover" />
+      <img src={url} alt={attachment.name} width={attachment.width ?? undefined} height={attachment.height ?? undefined} loading="lazy" className="h-24 w-auto max-w-48 object-cover" />
     </button>
   );
 }
@@ -132,7 +146,7 @@ function AssistantEntry({ message, items }: { readonly message: ChatAssistantMes
         >
           {t(`chatLog.status.${message.status}`)}
         </span>
-        {message.modelId !== null && <span className="truncate font-mono">{message.modelId}</span>}
+        {message.modelId !== null && <span className="truncate font-mono" translate="no">{message.modelId}</span>}
         {usage !== null && (
           <span className="tabular-nums">{t("chatLog.tokens", { input: usage.inputTokens.toLocaleString(i18n.language), output: usage.outputTokens.toLocaleString(i18n.language) })}</span>
         )}
@@ -238,7 +252,7 @@ function ToolRow({ tool }: { readonly tool: ChatToolActivity })
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring">
           <ChevronRight aria-hidden="true" className={cn("size-3 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", open && "rotate-90")} />
-          <code className="shrink-0 font-mono">{tool.toolName}</code>
+          <code className="shrink-0 font-mono" translate="no">{tool.toolName}</code>
           <span className="min-w-0 flex-1 truncate text-muted-foreground">{tool.summary ?? ""}</span>
           {tool.durationMs !== null && <span className="shrink-0 tabular-nums text-muted-foreground">{t("chatLog.duration", { seconds: (tool.durationMs / 1000).toFixed(1) })}</span>}
           <span className={cn("shrink-0", failed ? "text-destructive" : "text-muted-foreground")}>{t(`chatLog.toolStatus.${tool.status}`)}</span>
