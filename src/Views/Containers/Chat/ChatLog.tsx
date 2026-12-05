@@ -8,7 +8,6 @@ import type { ChatAttachmentRef } from "@/Application/Chat/Interfaces/ChatAttach
 import type { ChatToolActivity } from "@/Application/Chat/Interfaces/ChatToolActivity";
 import type { ChatUserMessage } from "@/Application/Chat/Interfaces/ChatUserMessage";
 import { ATTACHMENT_MENTION_TYPE } from "@/Application/Chat/Mentions/Config/AttachmentMentionConfig";
-import type { ChatToolStatus } from "@/Application/Chat/Types/ChatToolStatus";
 import type { SayLine } from "@/Application/Speech/Interfaces/SayLine";
 import { MentionDirectiveCodec } from "@/Domain/Mention/MentionDirectiveCodec";
 import { MarkdownText } from "@/Views/Components/Chat/MarkdownText";
@@ -177,7 +176,7 @@ function LogItem({ item }: { readonly item: ChatLogItem })
         </Fold>
       );
     case "say":
-      return <SaidLines lines={item.lines} status={item.tool.status} />;
+      return <SaidLines lines={item.lines} tool={item.tool} />;
     case "tools":
       return <ToolGroup tools={item.tools} />;
     case "steered":
@@ -195,20 +194,32 @@ function LogItem({ item }: { readonly item: ChatLogItem })
   }
 }
 
-function SaidLines({ lines, status }: { readonly lines: readonly SayLine[]; readonly status: ChatToolStatus })
+function SaidLines({ lines, tool }: { readonly lines: readonly SayLine[]; readonly tool: ChatToolActivity })
 {
   const { t } = useTranslation("editor");
+  const [open, setOpen] = useState(false);
 
   return (
-    <figure className="flex gap-3 rounded-xl border-l-2 border-voice bg-voice/5 px-3 py-2" data-testid="chat-log-say" data-status={status}>
+    <figure className="flex gap-3 rounded-xl border-l-2 border-voice bg-voice/5 px-3 py-2" data-testid="chat-log-say" data-status={tool.status}>
       <AudioLines aria-label={t("chatLog.said")} className="mt-0.5 size-4 shrink-0 text-voice" />
       <div className="flex min-w-0 flex-col gap-1">
         {lines.map((line) => (
           <p key={line.id} className="text-sm leading-relaxed">
-            <span className="mr-2 rounded-md bg-voice/15 px-1.5 py-0.5 font-mono text-[10px] text-voice">{line.emotion}</span>
+            <span className="mr-2 rounded-md bg-voice/15 px-1.5 py-0.5 font-mono text-[10px] text-voice" translate="no">
+              {line.language === undefined ? line.emotion : `${line.emotion} · ${line.language}`}
+            </span>
             {line.text}
           </p>
         ))}
+        <Collapsible open={open} onOpenChange={setOpen}>
+          <CollapsibleTrigger className="flex items-center gap-1 rounded-md text-[11px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronRight aria-hidden="true" className={cn("size-3 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-90")} />
+            {t("chatLog.input")}
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-1">
+            <Payload text={tool.input ?? null} />
+          </CollapsibleContent>
+        </Collapsible>
       </div>
     </figure>
   );
@@ -267,7 +278,7 @@ function ToolRow({ tool }: { readonly tool: ChatToolActivity })
   );
 }
 
-function Payload({ label, text, tone = "plain" }: { readonly label: string; readonly text: string | null; readonly tone?: "plain" | "error" })
+function Payload({ label, text, tone = "plain" }: { readonly label?: string; readonly text: string | null; readonly tone?: "plain" | "error" })
 {
   if (text === null || text.trim().length === 0) {
     return null;
@@ -275,7 +286,7 @@ function Payload({ label, text, tone = "plain" }: { readonly label: string; read
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+      {label !== undefined && <span className="text-[11px] font-medium text-muted-foreground">{label}</span>}
       <pre
         className={cn("max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/60 px-2.5 py-2 font-mono text-[11px] leading-relaxed", tone === "error" && "text-destructive")}
       >{text}</pre>

@@ -133,7 +133,7 @@ describe("ChatLog", () => {
     fireEvent.click(within(prompt).getByRole("button", { name: "Open screen.png" }));
     expect(onOpenImage).toHaveBeenCalledWith(expect.objectContaining({ id: "log-att-1" }));
 
-    expect(screen.getAllByTestId("chat-log-say").map((said) => said.textContent)).toEqual(["curiousLooking at the log file now.", "happyFound it."]);
+    expect(screen.getAllByTestId("chat-log-say").map((said) => said.textContent)).toEqual(["curiousLooking at the log file now.Input", "happyFound it.Input"]);
     expect(screen.getByTestId("chat-log-steered").textContent).toContain("also check the tests");
     expect(screen.getByText("All set.")).toBeTruthy();
 
