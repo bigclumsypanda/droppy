@@ -55,6 +55,8 @@ export const SAY_EMOTIONS = [
   "relieved",
 ] as const;
 
+export const SAY_SOUNDS = ["laughter", "sigh", "surprise-oh", "surprise-ah", "dissatisfaction-hnn"] as const;
+
 export const SAY_EMOTION_ALIASES: Readonly<Record<string, (typeof SAY_EMOTIONS)[number]>> = {
   calm: "neutral",
   joy: "happy",

@@ -250,7 +250,7 @@ export function VoiceWhiteboard({
 
   const replay = (line: SaidLine): void => {
     setReplayed(line.key);
-    voice.replay(line.text);
+    voice.replay(line);
   };
 
   const pick = (key: string): void => {

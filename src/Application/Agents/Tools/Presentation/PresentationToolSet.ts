@@ -1,5 +1,14 @@
 import { SayScript } from "@/Application/Speech/Models/SayScript";
-import { NEW_WHITEBOARD_TOOL, PRESENTATION_LIMITS, SAY_CUT_SHORT, SAY_EMOTIONS, SHOWING_TOOL_PREFIX, STOP_LISTENING_TOOL, WHITEBOARD_GRID } from "../../Config/PresentationToolConfig";
+import {
+  NEW_WHITEBOARD_TOOL,
+  PRESENTATION_LIMITS,
+  SAY_CUT_SHORT,
+  SAY_EMOTIONS,
+  SAY_SOUNDS,
+  SHOWING_TOOL_PREFIX,
+  STOP_LISTENING_TOOL,
+  WHITEBOARD_GRID,
+} from "../../Config/PresentationToolConfig";
 import type { DroppyBoundTool } from "../../Interfaces/DroppyBoundTool";
 import type { ConversationNotes } from "../../Models/ConversationNotes";
 import type { DroppyToolOutcome } from "../../Types/DroppyToolOutcome";
@@ -84,12 +93,13 @@ export class PresentationToolSet
   {
     // The feelings are named in the description once; each key only says it holds words.
     const feelings = Object.fromEntries(SAY_EMOTIONS.map((emotion) => [emotion, { type: "string" }]));
+    const sounds = SAY_SOUNDS.map((sound) => `[${sound}]`).join(", ");
 
     const tool = PresentationToolSet.bind(
       AgentToolValidation.defineReadTool({
         name: "say",
         description:
-          `Speak to the user; the only way your words reach them. Read aloud and shown word by word; your face shows each line's feeling. lines: in order, each {feeling: words}, e.g. [{"happy": "Hi!"}, {"curious": "What are we doing?"}]; a new line when the feeling changes. Feelings: happy (warm, greeting), excited (delight, praise), curious (asking), surprised, thoughtful (explaining something hard), sorry (sympathy, a mistake), playful (joke, teasing), angry (indignation, a firm no), furious (rage, shouting), annoyed, disgusted (gross, cringe), sick (ill, weak), scared, bored, confused (lost, a puzzling result), embarrassed (your own slip), proud (a job done well), nauseous (queasy), sly (a trick, a hint), mocking (sarcasm), sad (bad news, a loss), crying (heartbreak), worried (concern, a risk), loving (affection, thanks), laughing (something funny), sleepy (tired, late), determined (let's do this), relieved (it worked after all), neutral. Nothing worth words? Only feel: the feeling shows on your face, nothing is said or captioned. A phrase in another language than the line around it (quoted, practised, pronounced) goes in a line of its own, with lang when it is not English or Russian: [{"neutral": "In German it is"}, {"happy": "Freut mich", "lang": "de"}]; names, titles and abbreviations stay in their line. Plain speech: no Markdown, lists, code, URLs, emoji or whiteboard directions. At most ${PRESENTATION_LIMITS.sayChars} characters per call, so the user can answer soon; what is past it is not heard.`,
+          `Speak to the user; the only way your words reach them. Read aloud and shown word by word; your face shows each line's feeling. lines: in order, each {feeling: words}, e.g. [{"happy": "Hi!"}, {"curious": "What are we doing?"}]; a new line when the feeling changes. Feelings: happy (warm, greeting), excited (delight, praise), curious (asking), surprised, thoughtful (explaining something hard), sorry (sympathy, a mistake), playful (joke, teasing), angry (indignation, a firm no), furious (rage, shouting), annoyed, disgusted (gross, cringe), sick (ill, weak), scared, bored, confused (lost, a puzzling result), embarrassed (your own slip), proud (a job done well), nauseous (queasy), sly (a trick, a hint), mocking (sarcasm), sad (bad news, a loss), crying (heartbreak), worried (concern, a risk), loving (affection, thanks), laughing (something funny), sleepy (tired, late), determined (let's do this), relieved (it worked after all), neutral. Nothing worth words? Only feel: the feeling shows on your face, nothing is said or captioned. A phrase in another language than the line around it (quoted, practised, pronounced) goes in a line of its own, with lang when it is not English or Russian: [{"neutral": "In German it is"}, {"happy": "Freut mich", "lang": "de"}]; names, titles and abbreviations stay in their line. Plain speech: no Markdown, lists, code, URLs, emoji or whiteboard directions. Sounds go inside the words where a person would make them: ${sounds}. At most ${PRESENTATION_LIMITS.sayChars} characters per call, so the user can answer soon; what is past it is not heard.`,
         inputSchema: AgentToolValidation.objectSchema({
           lines: {
             type: "array",

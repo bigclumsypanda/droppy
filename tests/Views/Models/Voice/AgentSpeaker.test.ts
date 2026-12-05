@@ -76,6 +76,26 @@ describe("AgentSpeaker", () => {
     expect(said.map((sentence) => sentence.text)).toEqual(["Now I'll open the menu."]);
   });
 
+  it("makes the sounds in a say and captions only its words", async () => {
+    const { speaker: voice, said, requests } = speaker();
+
+    voice.handle(call("tool-requested", "say-sound", "say", { lines: [{ happy: "Ой, как смешно! [laughter] Не ожидал." }] }));
+    await voice.drained();
+
+    expect(requests.map((request) => request.text)).toEqual(["Ой, как смешно!", "[laughter] Не ожидал."]);
+    expect(said.map((sentence) => sentence.text)).toEqual(["Ой, как смешно!", "Не ожидал."]);
+  });
+
+  it("makes a sound that ends a line, with nothing to caption", async () => {
+    const { speaker: voice, said, requests } = speaker();
+
+    voice.handle(call("tool-requested", "say-sound-end", "say", { lines: [{ laughing: "That is funny! [laughter]" }, { neutral: "[laughs]" }] }));
+    await voice.drained();
+
+    expect(requests.map((request) => request.text)).toEqual(["That is funny!", "[laughter]"]);
+    expect(said.map((sentence) => sentence.text)).toEqual(["That is funny!", ""]);
+  });
+
   it("hears a call streamed before its id came only once", async () => {
     const { speaker: voice, said } = speaker();
 
@@ -227,6 +247,16 @@ describe("AgentSpeaker", () => {
     // The stop was sent after the first request and before the second.
     expect(stops).toEqual([1]);
     expect(requests).toHaveLength(2);
+  });
+
+  it("replays a line with its feeling, its language and its sounds", async () => {
+    const { speaker: voice, requests, said } = speaker();
+
+    voice.speakText("Да, юзаю [laughter] прямо в тексте.", { emotion: "annoyed", language: "ru" });
+    await voice.drained();
+
+    expect(requests.map((request) => [request.text, request.emotion, request.language])).toEqual([["Да, юзаю [laughter] прямо в тексте.", "annoyed", "ru"]]);
+    expect(said.map((sentence) => [sentence.text, sentence.emotion])).toEqual([["Да, юзаю прямо в тексте.", "annoyed"]]);
   });
 
   it("leaves a caption paced for reading when no sound comes", async () => {

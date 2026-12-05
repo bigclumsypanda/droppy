@@ -3,6 +3,7 @@ import type { ThreadMessage } from "@assistant-ui/react";
 import { NEW_WHITEBOARD_TOOL, NEW_WHITEBOARD_TOOL_BEFORE } from "@/Application/Agents/Config/PresentationToolConfig";
 import { ChatPromptHistory } from "@/Application/Chat/Messages/ChatPromptHistory";
 import { SayScript } from "@/Application/Speech/Models/SayScript";
+import { SpokenSounds } from "@/Application/Speech/Models/SpokenSounds";
 import { SpokenText } from "@/Application/Speech/Models/SpokenText";
 import { TextToolMarkup } from "@/Application/Speech/Models/TextToolMarkup";
 import { MentionDirectiveCodec } from "@/Domain/Mention/MentionDirectiveCodec";
@@ -181,11 +182,13 @@ export class Whiteboards
         const at = Whiteboards.startedAt(part.artifact);
 
         if (lines.length === 0) {
-          book.say("", part.toolCallId, at);
+          book.say({ key: part.toolCallId, text: "", spoken: "", emotion: "neutral", at });
         }
 
         for (const line of lines) {
-          book.say(SpokenText.clean(line.text), `${part.toolCallId}#${line.id}`, at);
+          const spoken = SpokenSounds.heard(SpokenText.clean(line.text));
+
+          book.say({ key: `${part.toolCallId}#${line.id}`, text: SpokenSounds.hidden(spoken), spoken, emotion: line.emotion, language: line.language, at });
         }
 
         continue;

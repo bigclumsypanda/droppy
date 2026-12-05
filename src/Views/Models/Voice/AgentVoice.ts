@@ -8,6 +8,7 @@ import { SpeechPlayback } from "@/Views/Lib/Audio/SpeechPlayback";
 
 import { AgentSpeaker } from "./AgentSpeaker";
 import type { AgentVoiceHooks } from "./Interfaces/AgentVoiceHooks";
+import type { SaidLine } from "./Interfaces/SaidLine";
 import { SilentFeeling } from "./SilentFeeling";
 import { SpeechCues } from "./SpeechCues";
 import { SpokenLog } from "./SpokenLog";
@@ -124,11 +125,11 @@ export class AgentVoice
     }
   }
 
-  replay(text: string): Promise<void>
+  replay(line: Pick<SaidLine, "spoken" | "emotion" | "language">): Promise<void>
   {
     this.speaker.stop();
     this.spoken.begin();
-    this.speaker.speakText(text);
+    this.speaker.speakText(line.spoken, line);
 
     return this.speaker.drained();
   }

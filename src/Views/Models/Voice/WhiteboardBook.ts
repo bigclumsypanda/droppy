@@ -1,4 +1,5 @@
 import { SAYS_PER_WHITEBOARD } from "./Config/WhiteboardConfig";
+import type { SaidLine } from "./Interfaces/SaidLine";
 import type { Whiteboard } from "./Interfaces/Whiteboard";
 import type { WhiteboardCall } from "./Interfaces/WhiteboardCall";
 import type { WhiteboardDraft } from "./Interfaces/WhiteboardDraft";
@@ -52,7 +53,7 @@ export class WhiteboardBook
     return this.exchanges.at(-1)!;
   }
 
-  say(text: string, key: string, at: string | null = null): void
+  say(line: SaidLine): void
   {
     const exchange = this.exchanges.at(-1);
 
@@ -60,13 +61,13 @@ export class WhiteboardBook
       return;
     }
 
-    exchange.lastSay = SaidSections.callOf(key);
+    exchange.lastSay = SaidSections.callOf(line.key);
 
-    if (text.length === 0) {
+    if (line.text.length === 0) {
       return;
     }
 
-    this.roomToSay(exchange, key).said.push({ exchange: exchange.id, line: { key, text, at } });
+    this.roomToSay(exchange, line.key).said.push({ exchange: exchange.id, line });
   }
 
   call(call: WhiteboardCall): void

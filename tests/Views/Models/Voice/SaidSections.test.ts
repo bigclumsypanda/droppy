@@ -5,8 +5,14 @@ import type { SpokenSentence } from "@/Views/Models/Voice/Interfaces/SpokenSente
 import { SaidSections } from "@/Views/Models/Voice/SaidSections";
 
 const lines = [
-  { key: "say-1", text: "Hi.", at: null },
-  { key: "say-2", text: "Here is a much longer line that Droppy said about the drawing on the screen.", at: null },
+  { key: "say-1", text: "Hi.", spoken: "Hi.", emotion: "neutral" as const, at: null },
+  {
+    key: "say-2",
+    text: "Here is a much longer line that Droppy said about the drawing on the screen.",
+    spoken: "Here is a much longer line that Droppy said about the drawing on the screen.",
+    emotion: "neutral" as const,
+    at: null,
+  },
 ];
 
 function sentence(source: string, startsAt: number): SpokenSentence
@@ -35,7 +41,14 @@ describe("SaidSections", () => {
   });
 
   it("tells the line of one say sounding, each line being a section of its own", () => {
-    const sayLines = [{ key: "say-3#0", text: "A keepsake.", at: null }, { key: "say-3#1", text: "Shall I save it?", at: null }];
+    const sayLines = [{ key: "say-3#0", text: "A keepsake.", spoken: "A keepsake.", emotion: "neutral" as const, at: null }, {
+      key: "say-3#1",
+      text: "Shall I save it?",
+      spoken: "Shall I save it?",
+      emotion: "neutral" as const,
+      at: null,
+    }];
+
     const of = (line: string, startsAt: number): SpokenSentence => ({ ...sentence("say-3", startsAt), line });
 
     expect(SaidSections.sounding(sayLines, { sentences: [of("say-3#0", 0), of("say-3#1", 2)], now: 2.5, replayed: null })).toBe("say-3#1");

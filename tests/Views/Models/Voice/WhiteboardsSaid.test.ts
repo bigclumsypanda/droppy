@@ -34,6 +34,13 @@ function sections(messages: readonly ThreadMessage[]): readonly string[]
 }
 
 describe("Whiteboards, what was said on each whiteboard", () => {
+  it("shows a line without its sounds and replays it with them, its feeling and its language", () => {
+    const talk = [user("u1", "A joke"), assistant("a1", [call("s1", "say", { lines: [{ laughing: "Got you [laughter] there.", lang: "en" }] })])];
+    const line = Whiteboards.of(talk, false)[0]?.lines[0];
+
+    expect([line?.text, line?.spoken, line?.emotion, line?.language]).toEqual(["Got you there.", "Got you [laughter] there.", "laughing", "en"]);
+  });
+
   it("cuts a transcript after eight says of one request: the rest is a new transcript under the same request", () => {
     const talk = [user("u1", "Tell me about cats"), assistant("a1", says("s", 9))];
     const whiteboards = Whiteboards.of(talk, false);

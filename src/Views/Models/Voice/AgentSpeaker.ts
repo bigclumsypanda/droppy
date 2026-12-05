@@ -5,6 +5,7 @@ import { PartialToolText } from "@/Application/Speech/Models/PartialToolText";
 import { SayScript } from "@/Application/Speech/Models/SayScript";
 import { SentenceStream } from "@/Application/Speech/Models/SentenceStream";
 import { SpokenLanguageRuns } from "@/Application/Speech/Models/SpokenLanguageRuns";
+import { SpokenSounds } from "@/Application/Speech/Models/SpokenSounds";
 import { SpokenText } from "@/Application/Speech/Models/SpokenText";
 import type { SpeechPlayback } from "@/Views/Lib/Audio/SpeechPlayback";
 
@@ -87,11 +88,11 @@ export class AgentSpeaker
     this.streams.clear();
   }
 
-  speakText(text: string): void
+  speakText(text: string, voiced: { readonly emotion: SayEmotion; readonly language?: string | undefined } = { emotion: "neutral" }): void
   {
     const stream = new SentenceStream();
 
-    [...stream.push(text), ...stream.flush()].forEach((sentence) => this.say(sentence, { line: "replay", source: "replay", emotion: "neutral" }));
+    [...stream.push(text), ...stream.flush()].forEach((sentence) => this.say(sentence, { line: "replay", source: "replay", emotion: voiced.emotion, language: voiced.language }));
   }
 
   drained(): Promise<void>
@@ -163,9 +164,10 @@ export class AgentSpeaker
   private say(raw: string, voiced: { readonly line: string; readonly source: string; readonly emotion: SayEmotion; readonly language?: string | undefined }): void
   {
     const { source, emotion, language } = voiced;
-    const text = SpokenText.clean(raw);
+    const heard = SpokenSounds.heard(SpokenText.clean(raw));
+    const text = SpokenSounds.hidden(heard);
 
-    if (text.length === 0) {
+    if (heard.length === 0) {
       return;
     }
 
@@ -192,7 +194,7 @@ export class AgentSpeaker
         return;
       }
 
-      await this.voice({ id, source, line: voiced.line, emotion, text }, generation, { language, pause });
+      await this.voice({ id, source, line: voiced.line, emotion, text }, generation, { heard, language, pause });
 
       // A stop meanwhile has already cleared the count.
       if (generation === this.generation) {
@@ -204,10 +206,10 @@ export class AgentSpeaker
   private async voice(
     sentence: Pick<SpokenSentence, "id" | "source" | "line" | "emotion" | "text">,
     generation: number,
-    spoken: { readonly language: string | undefined; readonly pause: number },
+    spoken: { readonly heard: string; readonly language: string | undefined; readonly pause: number },
   ): Promise<void>
   {
-    const { language, pause } = spoken;
+    const { heard, language, pause } = spoken;
     const { text, emotion } = sentence;
     const voiceId = this.voices.voice();
     const current = (): boolean => generation === this.generation;
@@ -221,7 +223,7 @@ export class AgentSpeaker
 
     try {
       // A line in a named language is read in it; otherwise a phrase in another script is read in its own language, the parts played as one sentence.
-      const runs = language === undefined ? SpokenLanguageRuns.split(text) : [{ text, language }];
+      const runs = language === undefined ? SpokenLanguageRuns.split(heard) : [{ text: heard, language }];
 
       for (const [index, run] of runs.entries()) {
         const last = index === runs.length - 1;
@@ -249,10 +251,10 @@ export class AgentSpeaker
       return;
     }
 
-    // A voice's own pace is learned from a sentence that came in parts and was long enough to tell.
+    // A voice's own pace is learned from a sentence of words alone that came in parts and was long enough to tell.
     const seconds = voicing.lengthInParts;
 
-    if (seconds !== null && seconds >= VOICE_CONFIG.rateSampleSeconds) {
+    if (seconds !== null && seconds >= VOICE_CONFIG.rateSampleSeconds && heard === text) {
       this.rates.set(voiceId, text.length / seconds);
     }
   }

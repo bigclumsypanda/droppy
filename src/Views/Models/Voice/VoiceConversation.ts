@@ -14,6 +14,7 @@ import { BargeInJudge } from "./BargeInJudge";
 import { SILENT_SPEECH } from "./Config/VoiceConfig";
 import { FollowedTurn } from "./FollowedTurn";
 import type { HeardSpeech } from "./Interfaces/HeardSpeech";
+import type { SaidLine } from "./Interfaces/SaidLine";
 import type { Utterance } from "./Interfaces/Utterance";
 import type { VoiceChat } from "./Interfaces/VoiceChat";
 import type { VoicePhase, VoiceSnapshot } from "./Interfaces/VoiceSnapshot";
@@ -151,16 +152,16 @@ export class VoiceConversation
   }
 
   /** Through the same voice as a turn (captions, Esc), sending nothing to the model. */
-  replay(text: string): void
+  replay(line: Pick<SaidLine, "spoken" | "emotion" | "language">): void
   {
-    if (this.running || text.trim().length === 0) {
+    if (this.running || line.spoken.trim().length === 0) {
       return;
     }
 
     this.replaying = true;
     this.store.update({ sentences: [], error: null });
     this.ear.follow(true);
-    void this.agent.replay(text).then(() => this.settle());
+    void this.agent.replay(line).then(() => this.settle());
   }
 
   dispose(): void

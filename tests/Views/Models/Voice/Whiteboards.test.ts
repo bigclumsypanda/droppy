@@ -204,7 +204,11 @@ describe("Whiteboards", () => {
     const say = (id: string, text: string, startedAt: string | null) => ({ ...(call(id, "say", { text }) as object), artifact: { tool: { status: "succeeded", startedAt } } });
     const [whiteboard] = Whiteboards.of([user("u1", "Play"), assistant("a1", [say("s1", "Opening the game.", "2026-11-26T05:00:01.000Z"), say("s2", "Two pairs.", null)])], false);
 
-    expect(whiteboard?.lines).toEqual([{ key: "s1#text", text: "Opening the game.", at: "2026-11-26T05:00:01.000Z" }, { key: "s2#text", text: "Two pairs.", at: null }]);
+    expect(whiteboard?.lines.map((line) => [line.key, line.text, line.spoken, line.emotion, line.at])).toEqual([
+      ["s1#text", "Opening the game.", "Opening the game.", "neutral", "2026-11-26T05:00:01.000Z"],
+      ["s2#text", "Two pairs.", "Two pairs.", "neutral", null],
+    ]);
+
     expect(whiteboard?.said).toBe("Opening the game. Two pairs.");
   });
 

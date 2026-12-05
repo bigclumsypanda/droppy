@@ -3,7 +3,9 @@
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::LazyLock;
 
+use regex::Regex;
 use sherpa_onnx::{
     GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsModelConfig,
     OfflineTtsSupertonicModelConfig,
@@ -23,6 +25,10 @@ pub const VOICE_STEPS: i32 = 8;
 /// Its makers' default: the model's own pace reads a little slow. Faster than this it swallows words, so a faster
 /// pace is made after it.
 const VOICE_PACE: f32 = 1.05;
+
+/// A sound in the words (`[laughter]`) is OmniVoice's; Supertonic would read it out.
+static SOUND_TAG: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\s*\[[a-z]+(?:-[a-z]+)*\]").expect("a valid pattern"));
 
 /// When a voice does not speak the language asked for.
 const FALLBACK_LANGUAGE: &str = "en";
@@ -218,7 +224,9 @@ impl SupertonicVoice {
 
     /// Captions are timed against the audio, so it starts with the first word.
     pub fn speak(&self, speech: &Speech<'_>) -> Result<Utterance, String> {
-        if speech.text.trim().is_empty() {
+        let text = without_sounds(speech.text);
+
+        if text.is_empty() {
             return Ok(Utterance {
                 samples: Vec::new(),
                 sample_rate: 44_100,
@@ -233,7 +241,7 @@ impl SupertonicVoice {
         let pace = (speech.speed.min(1.0) * VOICE_PACE).clamp(0.5, 2.0);
         let audio = self
             .synthesizer
-            .generate(speech.text, speech.voice.style, language, pace)?;
+            .generate(&text, speech.voice.style, language, pace)?;
         let spoken = trim_silence(&audio.samples, audio.sample_rate);
         // Raised before it is made faster.
         let voiced = stretch::raised(spoken, audio.sample_rate, speech.voice.pitch * speech.pitch);
@@ -247,6 +255,10 @@ impl SupertonicVoice {
     pub fn usable(&self) -> bool {
         self.synthesizer.usable()
     }
+}
+
+fn without_sounds(text: &str) -> String {
+    SOUND_TAG.replace_all(text, "").trim().to_string()
 }
 
 /// But for a breath at each end; all-silent audio stays as it is.
@@ -271,7 +283,17 @@ fn trim_silence(samples: &[f32], sample_rate: u32) -> &[f32] {
 
 #[cfg(test)]
 mod tests {
-    use super::trim_silence;
+    use super::{trim_silence, without_sounds};
+
+    #[test]
+    fn sounds_are_not_read_out() {
+        assert_eq!(
+            without_sounds("[sigh] Okay. That is funny [laughter] indeed."),
+            "Okay. That is funny indeed."
+        );
+        assert_eq!(without_sounds("[surprise-oh]"), "");
+        assert_eq!(without_sounds("See [1] and [Note]."), "See [1] and [Note].");
+    }
 
     #[test]
     fn silence_around_speech_is_cut_to_a_breath() {
