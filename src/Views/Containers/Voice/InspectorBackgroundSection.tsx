@@ -40,7 +40,7 @@ export function InspectorBackgroundSection({ background }: { readonly background
   }
 
   return (
-    <InspectorSection icon={<TerminalSquare aria-hidden="true" className="size-3.5" />} title={t("inspector.background")} detail={String(running + reminders.length)}>
+    <InspectorSection id="background" resizable icon={<TerminalSquare aria-hidden="true" className="size-3.5" />} title={t("inspector.background")} detail={String(running + reminders.length)}>
       <ul className="flex flex-col gap-1" data-testid="inspector-background">
         {jobs.map((job) => {
           const ended = job.ended;

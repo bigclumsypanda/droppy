@@ -13,7 +13,6 @@ export function useSidebarChatsShare(): {
 {
   const preferences = useContext(PreferencesContext);
   const [share, setShare] = useState<number>(SIDEBAR_CHATS_SHARE.fallback);
-  const layout = useRef<WorkspaceLayoutPreference>({});
   const touched = useRef(false);
 
   useEffect(() => {
@@ -22,8 +21,6 @@ export function useSidebarChatsShare(): {
     }
 
     void preferences.getWorkspaceLayout().then((stored) => {
-      layout.current = { ...stored, ...layout.current };
-
       // A drag made while the stored value loaded wins.
       if (!touched.current && stored.sidebarChatsShare !== undefined) {
         setShare(bounded(stored.sidebarChatsShare));
@@ -41,11 +38,16 @@ export function useSidebarChatsShare(): {
 
     touched.current = true;
     setShare(kept);
-    layout.current = { ...layout.current, sidebarChatsShare: kept };
 
-    void preferences?.setWorkspaceLayout(layout.current).catch((error: unknown) => {
-      console.warn("[droppy] failed to keep the sidebar's chats height", error);
-    });
+    if (preferences === null) {
+      return;
+    }
+
+    void preferences.getWorkspaceLayout()
+      .then((stored: WorkspaceLayoutPreference) => preferences.setWorkspaceLayout({ ...stored, sidebarChatsShare: kept }))
+      .catch((error: unknown) => {
+        console.warn("[droppy] failed to keep the sidebar's chats height", error);
+      });
   }, [preferences]);
 
   return { share, preview, commit };

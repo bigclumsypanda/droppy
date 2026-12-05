@@ -26,7 +26,7 @@ export function InspectorMcpSection({ mcp, muted, onMute }: {
   }
 
   return (
-    <InspectorSection icon={<Plug aria-hidden="true" className="size-3.5" />} title={t("inspector.mcp")} detail={String(offered.length)}>
+    <InspectorSection id="mcp" resizable icon={<Plug aria-hidden="true" className="size-3.5" />} title={t("inspector.mcp")} detail={String(offered.length)}>
       <ul className="flex flex-col gap-1">
         {mcp.servers.map((server) => {
           const on = !off.has(server.serverId);

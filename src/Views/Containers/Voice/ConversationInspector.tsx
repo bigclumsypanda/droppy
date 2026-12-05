@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { AgentBackground } from "@/Application/Agents/Models/AgentBackground";
 import type { RemoteMcpSnapshot } from "@/Application/Mcp/Interfaces/RemoteMcpSnapshot";
 import { SPEECH_SPEED } from "@/Application/Preferences/Config/SpeechPreferenceConfig";
-import { ScrollArea } from "@/Views/Components/Ui/scroll-area";
 import { Slider } from "@/Views/Components/Ui/slider";
 import { Switch } from "@/Views/Components/Ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/Views/Components/Ui/tooltip";
@@ -14,6 +13,7 @@ import { InspectorSection, StatusDot } from "@/Views/Components/Voice/InspectorS
 import { InspectorBackgroundSection } from "@/Views/Containers/Voice/InspectorBackgroundSection";
 import { InspectorMcpSection } from "@/Views/Containers/Voice/InspectorMcpSection";
 import { useAudioDevices } from "@/Views/Hooks/Voice/useAudioDevices";
+import { useInspectorLayout } from "@/Views/Hooks/Voice/useInspectorLayout";
 import { cn } from "@/Views/Lib/Cn/cn";
 import type { ContextUse } from "@/Views/Models/Chat/Interfaces/ContextUse";
 import { WHITEBOARD_KIND_ICONS } from "@/Views/Models/Voice/Config/WhiteboardKindIcons";
@@ -21,6 +21,7 @@ import type { Whiteboard } from "@/Views/Models/Voice/Interfaces/Whiteboard";
 import type { WhiteboardsState } from "@/Views/Models/Voice/Interfaces/WhiteboardsState";
 import type { SpeechSettingsStore } from "@/Views/Models/Voice/SpeechSettingsStore";
 import { WhiteboardItemReader } from "@/Views/Models/Voice/WhiteboardItemReader";
+import { InspectorLayoutContext } from "@/Views/Providers/Voice/inspector-layout-context";
 
 export function ConversationInspector({ context, mcp, mcpMuted = [], onMuteMcp, agentMcp, background, speechSettings, whiteboards, onOpenVoiceSettings }: {
   readonly context: ContextUse;
@@ -36,18 +37,21 @@ export function ConversationInspector({ context, mcp, mcpMuted = [], onMuteMcp, 
 {
   const { t } = useTranslation("voice");
   const percent = Math.round(context.load * 100);
+  const layout = useInspectorLayout();
 
   return (
-    <aside className="flex h-full w-full flex-col bg-sidebar/40" aria-label={t("inspector.label")} data-testid="conversation-inspector">
-      <VoiceSection settings={speechSettings} onOpenVoiceSettings={onOpenVoiceSettings} />
-      <InspectorSection icon={<Gauge aria-hidden="true" className="size-3.5" />} title={t("inspector.context")} detail={`${percent}%`}>
-        <ContextMeter context={context} percent={percent} />
-      </InspectorSection>
-      <InspectorMcpSection mcp={mcp} muted={mcpMuted} onMute={onMuteMcp} />
-      {agentMcp}
-      {background !== undefined && <InspectorBackgroundSection background={background} />}
-      <WhiteboardsSection whiteboards={whiteboards} />
-    </aside>
+    <InspectorLayoutContext.Provider value={layout}>
+      <aside className="flex h-full w-full flex-col overflow-y-auto overflow-x-hidden bg-sidebar/40" aria-label={t("inspector.label")} data-testid="conversation-inspector">
+        <VoiceSection settings={speechSettings} onOpenVoiceSettings={onOpenVoiceSettings} />
+        <InspectorSection id="context" icon={<Gauge aria-hidden="true" className="size-3.5" />} title={t("inspector.context")} detail={`${percent}%`}>
+          <ContextMeter context={context} percent={percent} />
+        </InspectorSection>
+        <InspectorMcpSection mcp={mcp} muted={mcpMuted} onMute={onMuteMcp} />
+        {agentMcp}
+        {background !== undefined && <InspectorBackgroundSection background={background} />}
+        <WhiteboardsSection whiteboards={whiteboards} />
+      </aside>
+    </InspectorLayoutContext.Provider>
   );
 }
 
@@ -98,27 +102,18 @@ function WhiteboardsSection({ whiteboards }: { readonly whiteboards: Whiteboards
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <h2 className="flex items-center gap-2 px-4 pb-2 pt-4 text-xs font-medium text-muted-foreground">
-        <History aria-hidden="true" className="size-3.5" />
-        <span className="flex-1">{t("inspector.history")}</span>
-        <span className="tabular-nums text-foreground">{whiteboards.whiteboards.length}</span>
-      </h2>
-      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:!block">
-        {
-          <ol className="flex flex-col gap-0.5 px-2 pb-3">
-            {[...whiteboards.whiteboards].reverse().map((whiteboard) => (
-              <WhiteboardRow
-                key={whiteboard.id}
-                whiteboard={whiteboard}
-                shown={whiteboard.id === shownId}
-                onSelect={() => whiteboards.show(whiteboard === latest ? null : whiteboard.id)}
-              />
-            ))}
-          </ol>
-        }
-      </ScrollArea>
-    </div>
+    <InspectorSection id="history" grow icon={<History aria-hidden="true" className="size-3.5" />} title={t("inspector.history")} detail={String(whiteboards.whiteboards.length)}>
+      <ol className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3" data-testid="inspector-history">
+        {[...whiteboards.whiteboards].reverse().map((whiteboard) => (
+          <WhiteboardRow
+            key={whiteboard.id}
+            whiteboard={whiteboard}
+            shown={whiteboard.id === shownId}
+            onSelect={() => whiteboards.show(whiteboard === latest ? null : whiteboard.id)}
+          />
+        ))}
+      </ol>
+    </InspectorSection>
   );
 }
 
@@ -204,21 +199,20 @@ function VoiceSection({ settings, onOpenVoiceSettings }: { readonly settings: Sp
     Icon = Volume1;
   }
 
+  const action = (
+    <button
+      type="button"
+      className="grid size-6 shrink-0 place-items-center rounded-md outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={t("inspector.openVoiceSettings")}
+      title={t("inspector.openVoiceSettings")}
+      onClick={onOpenVoiceSettings}
+    >
+      <Settings2 aria-hidden="true" className="size-3.5" />
+    </button>
+  );
+
   return (
-    <section className="border-b px-4 py-3.5">
-      <h2 className="mb-2 flex h-6 items-center gap-2 text-xs font-medium text-muted-foreground">
-        <Icon aria-hidden="true" className="size-3.5" />
-        <span className="flex-1">{t("inspector.voice")}</span>
-        <button
-          type="button"
-          className="-mr-1.5 grid size-6 place-items-center rounded-md outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={t("inspector.openVoiceSettings")}
-          title={t("inspector.openVoiceSettings")}
-          onClick={onOpenVoiceSettings}
-        >
-          <Settings2 aria-hidden="true" className="size-3.5" />
-        </button>
-      </h2>
+    <InspectorSection id="voice" icon={<Icon aria-hidden="true" className="size-3.5" />} title={t("inspector.voice")} action={action}>
       <div className="flex flex-col gap-2.5">
         <VoiceDial
           label={t("inspector.volume")}
@@ -261,7 +255,7 @@ function VoiceSection({ settings, onOpenVoiceSettings }: { readonly settings: Sp
           <Switch size="sm" checked={preference.floating} onCheckedChange={(floating) => void settings.update({ floating })} />
         </label>
       </div>
-    </section>
+    </InspectorSection>
   );
 }
 

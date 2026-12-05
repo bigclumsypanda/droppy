@@ -8,4 +8,6 @@ export interface WorkspaceLayoutPreference
   readonly propertiesSize?: number;
   readonly chatSize?: number;
   readonly sidebarChatsShare?: number;
+  readonly inspectorFolded?: readonly string[];
+  readonly inspectorHeights?: Readonly<Record<string, number>>;
 }

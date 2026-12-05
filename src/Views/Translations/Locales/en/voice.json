@@ -293,6 +293,9 @@
   },
   "inspector": {
     "label": "Conversation details",
+    "fold": "Collapse {{section}}",
+    "unfold": "Expand {{section}}",
+    "resize": "{{section}} height",
     "voice": "Voice",
     "openVoiceSettings": "All voice settings",
     "handsFree": "Hands-free",

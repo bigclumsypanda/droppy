@@ -74,11 +74,23 @@ export class PreferenceValueValidator
       return false;
     }
 
-    return ["listSize", "propertiesSize", "chatSize", "sidebarChatsShare"].every((key) => {
+    const shares = ["listSize", "propertiesSize", "chatSize", "sidebarChatsShare"].every((key) => {
       const size = value[key];
 
       return size === undefined || (typeof size === "number" && Number.isFinite(size) && size >= 0 && size <= 100);
     });
+
+    return shares && PreferenceValueValidator.isInspectorLayout(value["inspectorFolded"], value["inspectorHeights"]);
+  }
+
+  private static isInspectorLayout(folded: unknown, heights: unknown): boolean
+  {
+    const foldedValid = folded === undefined || (Array.isArray(folded) && folded.every((id) => typeof id === "string"));
+
+    const heightsValid = heights === undefined
+      || (PreferenceValueValidator.isPlainRecord(heights) && Object.values(heights).every((height) => typeof height === "number" && Number.isFinite(height) && height >= 0));
+
+    return foldedValid && heightsValid;
   }
 
   static isOnboardingPreference(value: unknown): value is OnboardingPreference

@@ -22,6 +22,8 @@ export function InspectorAgentMcpSection({ host }: { readonly host: AcpAgentHost
 
   return (
     <InspectorSection
+      id="agent-mcp"
+      resizable
       icon={<SquareTerminal aria-hidden="true" className="size-3.5" />}
       title={t("inspector.agentMcp", { agent })}
       detail={String(servers.filter((server) => server.status === "connected").length)}
