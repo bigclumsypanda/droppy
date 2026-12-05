@@ -1105,13 +1105,65 @@ html.droppy-overlay #root {
     inset 0 0 10px 0 color-mix(in oklab, var(--voice) 16%, transparent);
 }
 
-.droppy-marks {
-  animation: droppy-marks-in 0.25s ease-out;
+.droppy-mark-stroke {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1;
+  animation: droppy-mark-draw 0.65s cubic-bezier(0.65, 0, 0.35, 1) var(--droppy-mark-delay, 0s)
+    forwards;
 }
 
-@keyframes droppy-marks-in {
+.droppy-mark-fill,
+.droppy-mark-note {
+  opacity: 0;
+  animation: droppy-mark-land 0.3s ease-out calc(var(--droppy-mark-delay, 0s) + 0.45s) forwards;
+}
+
+.droppy-mark-head,
+.droppy-mark-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: droppy-mark-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) var(--droppy-mark-delay, 0s)
+    forwards;
+}
+
+.droppy-mark-head {
+  animation-delay: calc(var(--droppy-mark-delay, 0s) + 0.55s);
+}
+
+@keyframes droppy-mark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes droppy-mark-land {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes droppy-mark-pop {
   from {
     opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droppy-mark-stroke,
+  .droppy-mark-fill,
+  .droppy-mark-note,
+  .droppy-mark-head,
+  .droppy-mark-pop {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
   }
 }
 
