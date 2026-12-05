@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "星期天早上，我们沿着河边散步，聊了聊书和老朋友，在下雨之前回到了家。"
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "不行，这样不对。我已经跟你说过两遍了！"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "呃，太恶心了！快拿走，我连看都不想看。"
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "哇，快看这个！太不可思议了，我们马上再试一次！"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "够了！马上停下来，我受够这些胡闹了！"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "这真是个好消息！一切都顺利，我真的特别高兴。"
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "听到这个我真的很难过。有时候事情就是不如人意。"
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "等等，你听到了吗？外面有东西在动，我真的很害怕。"
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "我今天好累啊。我们就在这儿安静地坐一会儿，好吗？"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "嘘，靠近一点。我告诉你一个秘密，但千万别让别人知道。"
     }
   }
 }

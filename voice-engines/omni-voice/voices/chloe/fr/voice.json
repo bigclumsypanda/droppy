@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "Dimanche matin, nous avons marché le long de la rivière, parlé de livres et de vieux amis, et nous sommes rentrés juste avant la pluie."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "Non, ça ne va pas du tout. Je te l'ai déjà dit deux fois !"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "Beurk, c'est dégoûtant ! Enlève ça, je ne peux même pas le regarder."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "Waouh, regarde ça ! C'est incroyable, on recommence tout de suite !"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "Ça suffit ! Arrête immédiatement, j'en ai assez de ces bêtises !"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "C'est une merveilleuse nouvelle ! Ça me fait vraiment plaisir que tout ait marché."
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "C'est vraiment triste d'entendre ça. Parfois, rien ne se passe comme on voudrait."
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "Attends, tu as entendu ça ? Quelque chose bouge dehors, ça ne me plaît pas du tout."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "Je n'ai plus aucune énergie aujourd'hui. Restons simplement ici au calme un moment, d'accord ?"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "Chut, approche-toi. Je vais te confier un secret, mais personne ne doit le savoir."
     }
   }
 }

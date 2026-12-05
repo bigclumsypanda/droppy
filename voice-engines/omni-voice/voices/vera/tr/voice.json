@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "Pazar sabahı nehir boyunca yürüdük, kitaplardan ve eski dostlardan konuştuk ve yağmurdan hemen önce eve döndük."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "Hayır, bu hiç doğru değil. Sana bunu zaten iki kez söyledim!"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "Iyy, ne iğrenç! Lütfen götür onu, bakamıyorum bile."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "Vay, şuna bak! Bu inanılmaz, hemen bir daha deneyelim!"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "Yeter artık! Hemen kes şunu, bu saçmalıktan bıktım!"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "Ne harika bir haber! Her şeyin yolunda gitmesine gerçekten çok sevindim."
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "Bunu duyduğuma çok üzüldüm. Bazen hiçbir şey istediğimiz gibi gitmiyor."
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "Dur, bunu duydun mu? Dışarıda bir şey kıpırdıyor, hiç hoşuma gitmedi."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "Bugün hiç halim yok. Biraz burada dinlenelim, olur mu?"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "Şşş, biraz yaklaş. Sana bir sır vereceğim ama kimse bilmemeli."
     }
   }
 }

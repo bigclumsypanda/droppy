@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "일요일 아침에 우리는 강을 따라 걸으며 책과 오랜 친구들에 대해 이야기했고, 비가 오기 직전에 집에 돌아왔습니다."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "아니, 그건 안 돼. 내가 벌써 두 번이나 말했잖아!"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "으, 너무 역겨워! 제발 치워 줘, 쳐다보지도 못하겠어."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "와, 이것 좀 봐! 정말 믿을 수가 없어, 지금 바로 다시 해 보자!"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "이제 그만해! 당장 멈춰, 이런 말도 안 되는 짓은 더 이상 못 참아!"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "정말 멋진 소식이에요! 모든 게 잘 돼서 너무 기뻐요."
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "그 얘기를 들으니 정말 마음이 아파요. 가끔은 일이 뜻대로 되지 않네요."
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "잠깐, 방금 그 소리 들었어? 밖에서 뭔가 움직이고 있어, 너무 무서워."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "오늘은 정말 피곤해. 잠깐 여기서 조용히 쉬자, 알았지?"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "쉿, 가까이 와 봐. 비밀 하나 알려 줄게, 근데 아무한테도 말하면 안 돼."
     }
   }
 }

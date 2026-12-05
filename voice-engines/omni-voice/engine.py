@@ -153,7 +153,7 @@ class Voices:
     """The packs, and each mood's clone prompt, made the first time it is needed.
 
     A pack's own recordings (`voices/<name>/voice.json`) are its home language;
-    a folder per other language (`voices/<name>/en/voice.json`) holds the same
+    a folder per other language (`voices/<name>/<language>/voice.json`) holds the same
     voice recorded in that language. A line is cloned from the recordings of its
     language when the pack has them: cloned across languages, a voice carries
     its accent into the words.

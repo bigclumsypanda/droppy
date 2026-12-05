@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "W niedzielę rano spacerowaliśmy wzdłuż rzeki, rozmawialiśmy o książkach i starych przyjaciołach i wróciliśmy do domu tuż przed deszczem."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "Nie, tak nie można. Mówię ci to już drugi raz!"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "Fuj, jakie to obrzydliwe! Zabierz to, nie mogę nawet na to patrzeć."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "Wow, popatrz na to! To niesamowite, spróbujmy jeszcze raz!"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "Dość tego! Przestań natychmiast, mam już dosyć tych bzdur!"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "Co za wspaniała wiadomość! Bardzo się cieszę, że wszystko się udało."
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "Bardzo mi przykro. Czasem wszystko idzie nie tak, jak byśmy chcieli."
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "Czekaj, słyszysz to? Coś się tam rusza, wcale mi się to nie podoba."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "Dziś nie mam już siły. Odpocznijmy tu chwilę, dobrze?"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "Ciii, podejdź bliżej. Zdradzę ci sekret, ale nikt inny nie może się dowiedzieć."
     }
   }
 }

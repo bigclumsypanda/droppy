@@ -4,6 +4,42 @@
     "neutral": {
       "file": "neutral.wav",
       "text": "Pada hari Minggu pagi kami berjalan di sepanjang sungai, berbicara tentang buku dan teman lama, lalu pulang tepat sebelum hujan."
+    },
+    "angry": {
+      "file": "angry.wav",
+      "text": "Tidak, itu tidak benar. Aku sudah bilang dua kali!"
+    },
+    "disgusted": {
+      "file": "disgusted.wav",
+      "text": "Ih, menjijikkan! Tolong singkirkan itu, aku bahkan tidak sanggup melihatnya."
+    },
+    "excited": {
+      "file": "excited.wav",
+      "text": "Wow, lihat ini! Ini luar biasa, ayo kita coba lagi sekarang juga!"
+    },
+    "furious": {
+      "file": "furious.wav",
+      "text": "Cukup! Hentikan sekarang juga, aku sudah muak dengan omong kosong ini!"
+    },
+    "happy": {
+      "file": "happy.wav",
+      "text": "Wah, kabar yang luar biasa! Aku senang sekali semuanya berjalan lancar."
+    },
+    "sad": {
+      "file": "sad.wav",
+      "text": "Aku ikut sedih mendengarnya. Kadang semuanya tidak berjalan sesuai harapan."
+    },
+    "scared": {
+      "file": "scared.wav",
+      "text": "Tunggu, kamu dengar itu? Ada sesuatu yang bergerak di luar, aku takut sekali."
+    },
+    "tired": {
+      "file": "tired.wav",
+      "text": "Hari ini aku capek sekali. Kita duduk diam di sini sebentar saja, ya?"
+    },
+    "whisper": {
+      "file": "whisper.wav",
+      "text": "Sst, mendekatlah. Aku akan memberitahumu sebuah rahasia, tapi jangan bilang siapa-siapa."
     }
   }
 }

@@ -1,6 +1,6 @@
 # OmniVoice voice packs
 
-Each folder is one voice. Its home language is English: `neutral.wav` is the voice reading calmly, every other file is the same voice in one mood, and `voice.json` lists the files and the words spoken in each, which OmniVoice needs to clone from them. A folder per other language (`ru/`, `de/`, …) holds the same voice recorded in that language; the engine clones a line from the recordings of its own language when the pack has them (`Voices.folder` in `engine.py`), so a voice does not carry one language's accent into another.
+Each folder is one voice. Its home language is English: `neutral.wav` is the voice reading calmly, every other file is the same voice in one mood, and `voice.json` lists the files and the words spoken in each, which OmniVoice needs to clone from them. A folder per other language (`de/`, `ru/`, …) holds the same voice recorded in that language; the engine clones a line from the recordings of its own language when the pack has them (`Voices.folder` in `engine.py`), so a voice does not carry one language's accent into another.
 
 | Pack      | Voice                                | Source                                                                 |
 | --------- | ------------------------------------ | ---------------------------------------------------------------------- |
@@ -22,11 +22,11 @@ Every pack's home language is English, and so is every recording a pack is grown
 
 Sixteen speakers of two `dev-clean` shards, each with its longest clean utterances (8–14 s). Gender by the median pitch (pYIN); quality by DNSMOS (OVRL 3.4–3.6 for the ones kept); two of each gender kept, the least alike by ECAPA speaker similarity (0.28 between the men, 0.32 between the women) and apart in pitch (Henry 102 Hz, Oliver 132 Hz, Grace 194 Hz, Chloe 244 Hz).
 
-## How the designed voices were made (2026-12-02)
+## How the designed voices were made
 
 1. Six descriptions (age, accent, manner; "clean studio recording, close microphone, no reverb") went to ElevenLabs Voice Design (`eleven_ttv_v3`), each speaking the same calm English reading of about 12 s; three previews each.
 2. The preview kept is the cleanest by DNSMOS (OVRL 3.06–3.57), all heard as English by Whisper (P(en) ≥ 0.998), none like a voice already here (ECAPA ≤ 0.31). It is the pack's `neutral.wav`; the moods and other languages were made from it as below.
-3. Checked as the engine speaks: an English line P(en) 0.991–0.997, a Russian line P(ru) 0.996–1.000; DNSMOS OVRL of the English line 2.89 (Eleanor) to 3.45.
+3. Checked as the engine speaks: DNSMOS OVRL 2.89 (Eleanor) to 3.45.
 
 ## How the moods were made
 
@@ -37,10 +37,9 @@ The engine maps the agent's feelings onto these moods (`MOODS` in `engine.py`).
 
 ## Other languages
 
-- `ru/`: every mood. OmniVoice cloned the pack's English recording of that mood and spoke the Russian line, four takes; the take kept is one Whisper hears as Russian (P(ru) ≥ 0.9, else the most) and, among those, the most like the voice.
-- `de`, `fr`, `es`, `it`, `pt`, `pl`, `tr`, `zh`, `ja`, `ko`, `id`: a calm reading only, cloned from the English and Russian calm readings and picked the same way. A line in one of them is said in that calm voice whatever its feeling (the engine falls back to `neutral` for a mood a language folder lacks).
+A language folder holds every mood OmniVoice spoke in that language, cloned from the pack's recordings of the same mood, three or four takes; the take kept is one Whisper hears in that language (P ≥ 0.9, else the most) and, among those, the most like the voice.
 
-The lab scripts that made them live outside the repository (`~/.tools/tts-lab/en-packs`: `speakers.py`, `rate.py`, `base.py`, `moods.py`, `russian.py`, `languages.py`, `similar.py`, `pick.py`).
+The lab scripts that made them live outside the repository (`~/.tools/tts-lab/en-packs`).
 
 ## Licences
 
