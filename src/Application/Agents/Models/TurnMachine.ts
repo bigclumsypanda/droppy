@@ -26,7 +26,11 @@ export class TurnMachine
         return state.running ? ["stop-turn", "open-new-chat", "send"] : ["open-new-chat", "send"];
 
       case "stop":
-        return state.running ? ["stop-turn"] : [];
+        if (!state.running) {
+          return [];
+        }
+
+        return state.toldStop ? ["stop-turn"] : ["stop-turn", "tell-stopped"];
     }
   }
 

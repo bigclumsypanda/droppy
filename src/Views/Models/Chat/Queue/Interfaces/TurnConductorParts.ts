@@ -6,7 +6,7 @@ import type { OutgoingMessage } from "./OutgoingMessage";
 
 export interface TurnConductorParts
 {
-  readonly state: () => TurnState;
+  readonly state: () => Omit<TurnState, "toldStop">;
   /** null for a new one not yet saved. */
   readonly chatId: () => string | null;
   readonly queue: ChatQueue;

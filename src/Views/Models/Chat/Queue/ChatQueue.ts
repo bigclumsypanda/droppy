@@ -12,6 +12,7 @@ export class ChatQueue
   private readonly byChat = new Map<string, QueuedMessage[]>();
   private readonly listeners = new Set<() => void>();
   private readonly held = new Set<string>();
+  private readonly firm = new Set<string>();
   private count = 0;
   private revisionValue = 0;
   private hurried: string | null = null;
@@ -37,6 +38,11 @@ export class ChatQueue
   add(chatId: string, text: string, attachments: readonly CompleteAttachment[], notice = false): void
   {
     this.count += 1;
+
+    if (!notice && this.firm.delete(chatId)) {
+      this.held.delete(chatId);
+    }
+
     this.byChat.set(chatId, [...this.list(chatId), { id: `queued-${this.count}`, text, attachments, ...(notice ? { notice: true } : {}) }]);
     this.changed();
   }
@@ -64,6 +70,7 @@ export class ChatQueue
       this.byChat.set(chatId, [found, ...queued.filter((message) => message !== found)]);
       this.hurried = chatId;
       this.held.delete(chatId);
+      this.firm.delete(chatId);
       this.changed();
     }
   }
@@ -72,7 +79,7 @@ export class ChatQueue
   {
     const taken = this.list(chatId);
 
-    if (taken.length === 0) {
+    if (taken.length === 0 || this.firm.has(chatId)) {
       return [];
     }
 
@@ -105,6 +112,19 @@ export class ChatQueue
     }
   }
 
+  hold(chatId: string): void
+  {
+    if (this.list(chatId).some((message) => message.notice !== true)) {
+      this.held.add(chatId);
+      this.firm.add(chatId);
+    }
+  }
+
+  release(chatId: string): void
+  {
+    this.firm.delete(chatId);
+  }
+
   /** null while nothing waits or a stop holds it (unless asked to go now). Until `began`, the chat is `busy` with it. */
   next(chatId: string): QueuedMessage | null
   {
@@ -128,7 +148,9 @@ export class ChatQueue
       this.sendingIn = null;
     }
 
-    this.held.delete(chatId);
+    if (!this.firm.has(chatId)) {
+      this.held.delete(chatId);
+    }
   }
 
   busy(chatId: string): boolean

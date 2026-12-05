@@ -5,10 +5,11 @@ import { TurnMachine } from "@/Application/Agents/Models/TurnMachine";
 import type { TurnEffect } from "@/Application/Agents/Types/TurnEffect";
 import type { TurnSignal } from "@/Application/Agents/Types/TurnSignal";
 
-const IDLE: TurnState = { running: false, controlling: false, speaking: false };
-const SPEAKING: TurnState = { running: false, controlling: false, speaking: true };
-const WORKING: TurnState = { running: true, controlling: false, speaking: false };
-const CONTROLLING: TurnState = { running: true, controlling: true, speaking: false };
+const IDLE: TurnState = { running: false, controlling: false, speaking: false, toldStop: false };
+const SPEAKING: TurnState = { running: false, controlling: false, speaking: true, toldStop: false };
+const WORKING: TurnState = { running: true, controlling: false, speaking: false, toldStop: false };
+const CONTROLLING: TurnState = { running: true, controlling: true, speaking: false, toldStop: false };
+const ANSWERING_STOP: TurnState = { ...WORKING, toldStop: true };
 
 const RULES: readonly (readonly [string, TurnSignal, TurnState, readonly TurnEffect[]])[] = [
   ["a message to a resting Droppy starts a turn", { kind: "message", from: "composer" }, IDLE, ["send"]],
@@ -24,7 +25,9 @@ const RULES: readonly (readonly [string, TurnSignal, TurnState, readonly TurnEff
   ["send now makes every call give way", { kind: "send-now" }, WORKING, ["yield-any"]],
   ["a new chat stops the work first", { kind: "new-chat" }, WORKING, ["stop-turn", "open-new-chat", "send"]],
   ["a new chat from rest opens at once", { kind: "new-chat" }, IDLE, ["open-new-chat", "send"]],
-  ["Esc stops the turn", { kind: "stop" }, WORKING, ["stop-turn"]],
+  ["Esc stops the turn and tells the agent at once that the user took control", { kind: "stop" }, WORKING, ["stop-turn", "tell-stopped"]],
+  ["Esc at the computer stops it and tells it the same", { kind: "stop" }, CONTROLLING, ["stop-turn", "tell-stopped"]],
+  ["Esc while it answers that news only stops it", { kind: "stop" }, ANSWERING_STOP, ["stop-turn"]],
   ["Esc at rest does nothing", { kind: "stop" }, IDLE, []],
 ];
 

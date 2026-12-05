@@ -5,4 +5,5 @@ export interface TurnState
   readonly controlling: boolean;
   /** A new turn would cut Droppy's last answer short. */
   readonly speaking: boolean;
+  readonly toldStop: boolean;
 }

@@ -1,3 +1,4 @@
+import { TURN_STOPPED_NOTE } from "@/Application/Agents/Config/TurnStopConfig";
 import { TurnMachine } from "@/Application/Agents/Models/TurnMachine";
 import type { TurnEffect } from "@/Application/Agents/Types/TurnEffect";
 import type { TurnSignal } from "@/Application/Agents/Types/TurnSignal";
@@ -10,6 +11,7 @@ export class TurnConductor
 {
   private readonly parts: TurnConductorParts;
   private chain: Promise<void> = Promise.resolve();
+  private toldStop = false;
 
   constructor(parts: TurnConductorParts)
   {
@@ -20,7 +22,7 @@ export class TurnConductor
   signal(signal: TurnSignal, message?: OutgoingMessage): Promise<void>
   {
     const run = this.chain.then(async () => {
-      for (const effect of TurnMachine.decide(signal, this.parts.state())) {
+      for (const effect of TurnMachine.decide(signal, { ...this.parts.state(), toldStop: this.toldStop })) {
         await this.apply(effect, message);
       }
     });
@@ -38,6 +40,11 @@ export class TurnConductor
 
         return;
 
+      case "tell-stopped":
+        await this.tellStopped();
+
+        return;
+
       case "open-new-chat":
         await this.parts.openNewChat();
 
@@ -45,6 +52,8 @@ export class TurnConductor
 
       case "send":
         if (message !== undefined && (message.text.length > 0 || message.attachments.length > 0)) {
+          this.toldStop = false;
+          this.release(message);
           await this.parts.send(message);
         }
 
@@ -75,6 +84,27 @@ export class TurnConductor
 
         return;
     }
+  }
+
+  private release(message: OutgoingMessage): void
+  {
+    const chatId = this.parts.chatId();
+
+    if (message.notice !== true && chatId !== null) {
+      this.parts.queue.release(chatId);
+    }
+  }
+
+  private async tellStopped(): Promise<void>
+  {
+    const chatId = this.parts.chatId();
+
+    if (chatId !== null) {
+      this.parts.queue.hold(chatId);
+    }
+
+    this.toldStop = true;
+    await this.parts.send({ text: TURN_STOPPED_NOTE, attachments: [], notice: true });
   }
 
   /** With no saved chat there is nothing to wait in, so it goes now. */

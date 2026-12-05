@@ -58,4 +58,42 @@ describe("ChatQueue", () => {
     queue.began("queue-retry");
     expect(queue.next("queue-retry")?.text).toBe("said meanwhile");
   });
+
+  it("keeps what a stop left through the turn that tells the agent of the stop, until the user writes again", () => {
+    const queue = new ChatQueue();
+
+    queue.add("queue-told", "waiting words", []);
+    queue.hold("queue-told");
+    queue.began("queue-told");
+
+    expect(queue.takeAll("queue-told")).toEqual([]);
+    expect(queue.next("queue-told")).toBeNull();
+
+    queue.add("queue-told", "[news]", [], true);
+    expect(queue.next("queue-told")).toBeNull();
+
+    queue.add("queue-told", "go on", []);
+    expect(queue.takeAll("queue-told").map((message) => message.text)).toEqual(["waiting words", "[news]", "go on"]);
+  });
+
+  it("lets the user's next own message carry what a stop held", () => {
+    const queue = new ChatQueue();
+
+    queue.add("queue-released", "held words", []);
+    queue.hold("queue-released");
+    queue.release("queue-released");
+    queue.began("queue-released");
+
+    expect(queue.takeAll("queue-released").map((message) => message.text)).toEqual(["held words"]);
+  });
+
+  it("holds nothing when only news waited", () => {
+    const queue = new ChatQueue();
+
+    queue.add("queue-news-only", "[job ended]", [], true);
+    queue.hold("queue-news-only");
+    queue.began("queue-news-only");
+
+    expect(queue.takeAll("queue-news-only").map((message) => message.text)).toEqual(["[job ended]"]);
+  });
 });
