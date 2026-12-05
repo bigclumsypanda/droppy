@@ -97,7 +97,7 @@ export class PresentationToolChecks
     }
 
     if (said.length === 0 && feel === undefined) {
-      return 'say needs words: lines like [{"happy": "Hello!"}], or text; or only feel to show a feeling without words';
+      return 'say needs words: lines like [{"happy": "Hello!", "lang": "en"}], or text; or only feel to show a feeling without words';
     }
 
     return null;

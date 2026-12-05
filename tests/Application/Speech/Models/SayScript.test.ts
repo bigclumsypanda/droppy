@@ -89,4 +89,9 @@ describe("SayScript", () => {
 
     expect(SayScript.read({ lines: [{ happy: "Hi", lang: "not a code!" }] })).toEqual([{ id: "0", emotion: "happy", text: "Hi" }]);
   });
+
+  it("reads the language of plain words and of an emotion-and-text line", () => {
+    expect(SayScript.read({ text: "Hola", emotion: "happy", lang: "es" })).toEqual([{ id: "text", emotion: "happy", text: "Hola", language: "es" }]);
+    expect(SayScript.read({ lines: [{ emotion: "sad", text: "Szkoda", lang: "pl" }] })).toEqual([{ id: "0", emotion: "sad", text: "Szkoda", language: "pl" }]);
+  });
 });

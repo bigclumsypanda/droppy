@@ -21,7 +21,7 @@ export class SayScript
     const text = args["text"];
 
     // Plain words, with the one feeling a call may name beside them.
-    return typeof text === "string" ? [...lines, { id: "text", emotion: SayEmotionReader.read(args["emotion"]) ?? "neutral", text }] : lines;
+    return typeof text === "string" ? [...lines, { ...SayScript.line(SayEmotionReader.read(args["emotion"]) ?? "neutral", text, SpokenLanguageCode.normalize(args["lang"])), id: "text" }] : lines;
   }
 
   static text(args: unknown): string
@@ -73,7 +73,7 @@ export class SayScript
     }
 
     if (typeof entry["text"] === "string") {
-      return [SayScript.line(SayEmotionReader.read(entry["emotion"]) ?? "neutral", entry["text"])];
+      return [SayScript.line(SayEmotionReader.read(entry["emotion"]) ?? "neutral", entry["text"], SpokenLanguageCode.normalize(entry["lang"] ?? entry["language"]))];
     }
 
     // A line may name its language: {"happy": "Guten Tag", "lang": "de"}.

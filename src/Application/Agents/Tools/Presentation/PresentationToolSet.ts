@@ -4,6 +4,7 @@ import {
   PRESENTATION_LIMITS,
   SAY_CUT_SHORT,
   SAY_EMOTIONS,
+  SAY_LANGUAGES,
   SAY_SOUNDS,
   SHOWING_TOOL_PREFIX,
   STOP_LISTENING_TOOL,
@@ -94,12 +95,13 @@ export class PresentationToolSet
     // The feelings are named in the description once; each key only says it holds words.
     const feelings = Object.fromEntries(SAY_EMOTIONS.map((emotion) => [emotion, { type: "string" }]));
     const sounds = SAY_SOUNDS.map((sound) => `[${sound}]`).join(", ");
+    const languages = SAY_LANGUAGES.join(", ");
 
     const tool = PresentationToolSet.bind(
       AgentToolValidation.defineReadTool({
         name: "say",
         description:
-          `Speak to the user; the only way your words reach them. Read aloud and shown word by word; your face shows each line's feeling. lines: in order, each {feeling: words}, e.g. [{"happy": "Hi!"}, {"curious": "What are we doing?"}]; a new line when the feeling changes. Feelings: happy (warm, greeting), excited (delight, praise), curious (asking), surprised, thoughtful (explaining something hard), sorry (sympathy, a mistake), playful (joke, teasing), angry (indignation, a firm no), furious (rage, shouting), annoyed, disgusted (gross, cringe), sick (ill, weak), scared, bored, confused (lost, a puzzling result), embarrassed (your own slip), proud (a job done well), nauseous (queasy), sly (a trick, a hint), mocking (sarcasm), sad (bad news, a loss), crying (heartbreak), worried (concern, a risk), loving (affection, thanks), laughing (something funny), sleepy (tired, late), determined (let's do this), relieved (it worked after all), neutral. Nothing worth words? Only feel: the feeling shows on your face, nothing is said or captioned. A phrase in another language than the line around it (quoted, practised, pronounced) goes in a line of its own, with lang when it is not English or Russian: [{"neutral": "In German it is"}, {"happy": "Freut mich", "lang": "de"}]; names, titles and abbreviations stay in their line. Plain speech: no Markdown, lists, code, URLs, emoji or whiteboard directions. Sounds go inside the words where a person would make them: ${sounds}. At most ${PRESENTATION_LIMITS.sayChars} characters per call, so the user can answer soon; what is past it is not heard.`,
+          `Speak to the user; the only way your words reach them. Read aloud and shown word by word; your face shows each line's feeling. lines: in order, each {feeling: words, lang: code}, e.g. [{"happy": "Hi!", "lang": "en"}, {"curious": "What are we doing?", "lang": "en"}]; a new line when the feeling or the language changes. Feelings: happy (warm, greeting), excited (delight, praise), curious (asking), surprised, thoughtful (explaining something hard), sorry (sympathy, a mistake), playful (joke, teasing), angry (indignation, a firm no), furious (rage, shouting), annoyed, disgusted (gross, cringe), sick (ill, weak), scared, bored, confused (lost, a puzzling result), embarrassed (your own slip), proud (a job done well), nauseous (queasy), sly (a trick, a hint), mocking (sarcasm), sad (bad news, a loss), crying (heartbreak), worried (concern, a risk), loving (affection, thanks), laughing (something funny), sleepy (tired, late), determined (let's do this), relieved (it worked after all), neutral. Nothing worth words? Only feel: the feeling shows on your face, nothing is said or captioned. lang is the language the words are read in, on every line: a phrase in another language (quoted, practised, pronounced) is a line of its own with its own lang, [{"neutral": "In German it is", "lang": "en"}, {"happy": "Freut mich", "lang": "de"}]; names, titles and abbreviations stay in their line. Languages: ${languages}. Plain speech: no Markdown, lists, code, URLs, emoji or whiteboard directions. Sounds go inside the words where a person would make them: ${sounds}. At most ${PRESENTATION_LIMITS.sayChars} characters per call, so the user can answer soon; what is past it is not heard.`,
         inputSchema: AgentToolValidation.objectSchema({
           lines: {
             type: "array",
@@ -111,10 +113,11 @@ export class PresentationToolSet
               type: "object",
               additionalProperties: { type: "string" },
               minProperties: 1,
-              properties: { ...feelings, lang: { type: "string", description: "Optional: the words' language code (de, fr, es…) when it is not the one around them." } },
+              properties: { ...feelings, lang: { type: "string", description: "The language code the words are read in." } },
             },
           },
           text: { type: "string", description: "Instead of lines: plain words with no particular feeling." },
+          lang: { type: "string", description: "With text: the language code the words are read in." },
           feel: { type: "string", description: "Instead of words: one of the feelings, shown on your face without a word." },
         }, []),
         validateFields: (input) => PresentationToolChecks.say(input),
