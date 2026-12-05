@@ -342,5 +342,40 @@
     "leaveDescription_other": "Droppy can't write to {{file}} ({{reason}}). {{count}} changes are kept here: retry, save a copy of what is saved, or discard them and close.",
     "stay": "Keep open",
     "discard": "Discard and close"
+  },
+  "chatLog": {
+    "label": "Chat log",
+    "show": "Show the chat log",
+    "hide": "Back to Droppy",
+    "button": "Log",
+    "empty": "Nothing in this chat yet.",
+    "news": "News for Droppy",
+    "steered": "Came in during the turn",
+    "said": "Said",
+    "thinking": "Thinking",
+    "tools_one": "{{count}} tool call",
+    "tools_other": "{{count}} tool calls",
+    "input": "Input",
+    "output": "Output",
+    "detail": "Detail",
+    "duration": "{{seconds}} s",
+    "tokens": "{{input}} in · {{output}} out",
+    "truncated": "Cut off at the output limit",
+    "status": {
+      "streaming": "Working",
+      "complete": "Done",
+      "interrupted": "Interrupted",
+      "cancelled": "Stopped",
+      "error": "Failed"
+    },
+    "toolStatus": {
+      "requested": "Requested",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "cancelled": "Stopped",
+      "conflict": "Conflict"
+    },
+    "file": "File"
   }
 }

@@ -24,6 +24,7 @@ import { Button } from "@/Views/Components/Ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/Views/Components/Ui/resizable";
 import type { ModelOption } from "@/Views/Components/Vendor/AssistantUi/model-selector.aui";
 import { AssistantChatComposer } from "@/Views/Containers/Chat/AssistantChatComposer";
+import { ChatLog } from "@/Views/Containers/Chat/ChatLog";
 import { DocumentChatLiveRegion } from "@/Views/Containers/Chat/DocumentChatLiveRegion";
 import { ProjectTabs } from "@/Views/Containers/Projects/ProjectTabs";
 import { ComposerVoiceSurface } from "@/Views/Containers/Voice/ComposerVoiceSurface";
@@ -131,6 +132,7 @@ export function ConversationPage(properties: ConversationPageProps)
   // and an empty list meanwhile would flash "no model is configured".
   const [models, setModels] = useState<readonly ResolvedChatModel[] | null>(() => KNOWN_MODELS.get(modelCatalog) ?? null);
   const [lightboxAttachment, setLightboxAttachment] = useState<ChatAttachmentRef | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
   const [context, setContext] = useState<ContextUse>(NO_CONTEXT_USE);
   const [modelLabel, setModelLabel] = useState<string | null>(null);
   const nameTagOn = useSyncExternalStore((listener) => properties.speechSettings.subscribe(listener), () => properties.speechSettings.current.nameTag);
@@ -243,46 +245,68 @@ export function ConversationPage(properties: ConversationPageProps)
                 <ResizablePanelGroup id="droppy-conversation" className="min-h-0 flex-1" defaultLayout={inspectorLayout.defaultLayout} onLayoutChanged={inspectorLayout.onLayoutChanged}>
                   <ResizablePanel id="whiteboard" minSize={420} className="min-w-0">
                     <div className="flex h-full min-h-0 flex-col">
-                      {properties.tabs !== undefined && <ProjectTabs tab={properties.tabs.tab} onTab={properties.tabs.onTab} title={properties.tabs.title} aside={properties.tabs.aside} />}
-                      {/* The chat stays mounted under the other tabs, so a running turn keeps going. */}
-                      <div className={cn("min-h-0 flex-1", properties.tabs !== undefined && properties.tabs.tab !== "chat" && "hidden")}>
-                        <VoiceWhiteboard
-                          voice={voice}
-                          whiteboards={whiteboards}
-                          whiteboardFrame={properties.whiteboardFrame}
-                          onAnswer={(text) => voice.sendText(text)}
-                          onOpenVoiceSettings={properties.onOpenVoiceSettings}
-                          {...(properties.onTurnDone === undefined ? {} : { onTurnDone: properties.onTurnDone })}
-                          {...(pokeHeard ? { onPoke: () => properties.droppyNotices.poked(false) } : {})}
-                          look={look}
-                          bubble={bubble}
-                          opacity={opacity}
-                          away={properties.droppyAway === true}
-                          nameTag={nameTagOn ? nameTag : null}
-                          inputOn={inputOn}
-                          opening={opening}
-                          {...(properties.tabs?.place === undefined ? {} : { place: properties.tabs.place })}
-                          composer={
-                            <ConversationComposer
-                              scope={scope}
-                              store={store}
-                              models={models ?? []}
-                              modelOptions={modelOptions}
-                              mentionItems={properties.mentionItems}
-                              readClipboardImage={readClipboardImage}
-                              pickChatAttachments={pickChatAttachments}
-                              voice={voice}
-                              speechSettings={properties.speechSettings}
-                              onContext={setContext}
-                              onModel={setModelLabel}
-                              lead={properties.composerLead}
-                            />
-                          }
+                      {properties.tabs !== undefined && (
+                        <ProjectTabs
+                          tab={properties.tabs.tab}
+                          onTab={properties.tabs.onTab}
+                          title={properties.tabs.title}
+                          aside={properties.tabs.aside}
+                          log={{ open: logOpen, onToggle: () => setLogOpen((open) => !open) }}
                         />
+                      )}
+                      {/* The chat stays mounted under the other tabs, so a running turn keeps going. */}
+                      <div className={cn("relative min-h-0 flex-1", properties.tabs !== undefined && properties.tabs.tab !== "chat" && !logOpen && "hidden")}>
+                        <div
+                          className={cn(
+                            "h-full transition-[opacity,scale,visibility] duration-300 ease-out motion-reduce:transition-none",
+                            logOpen && "pointer-events-none invisible scale-[0.98] opacity-0",
+                            properties.tabs !== undefined && properties.tabs.tab !== "chat" && "hidden",
+                          )}
+                          inert={logOpen}
+                        >
+                          <VoiceWhiteboard
+                            voice={voice}
+                            whiteboards={whiteboards}
+                            whiteboardFrame={properties.whiteboardFrame}
+                            onAnswer={(text) => voice.sendText(text)}
+                            onOpenVoiceSettings={properties.onOpenVoiceSettings}
+                            {...(properties.onTurnDone === undefined ? {} : { onTurnDone: properties.onTurnDone })}
+                            {...(pokeHeard ? { onPoke: () => properties.droppyNotices.poked(false) } : {})}
+                            look={look}
+                            bubble={bubble}
+                            opacity={opacity}
+                            away={properties.droppyAway === true}
+                            nameTag={nameTagOn ? nameTag : null}
+                            inputOn={inputOn}
+                            opening={opening}
+                            {...(properties.tabs?.place === undefined ? {} : { place: properties.tabs.place })}
+                            composer={
+                              <ConversationComposer
+                                scope={scope}
+                                store={store}
+                                models={models ?? []}
+                                modelOptions={modelOptions}
+                                mentionItems={properties.mentionItems}
+                                readClipboardImage={readClipboardImage}
+                                pickChatAttachments={pickChatAttachments}
+                                voice={voice}
+                                speechSettings={properties.speechSettings}
+                                onContext={setContext}
+                                onModel={setModelLabel}
+                                lead={properties.composerLead}
+                              />
+                            }
+                          />
+                        </div>
+                        {logOpen && (
+                          <div className="absolute inset-0 duration-300 ease-out animate-in fade-in-0 zoom-in-[0.98] motion-reduce:animate-none">
+                            <ChatLog onOpenImage={setLightboxAttachment} />
+                          </div>
+                        )}
                       </div>
-                      {properties.tabs?.tab === "files" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.files}</div>}
-                      {properties.tabs?.tab === "project" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.settings}</div>}
-                      {properties.tabs?.tab === "security" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.security}</div>}
+                      {!logOpen && properties.tabs?.tab === "files" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.files}</div>}
+                      {!logOpen && properties.tabs?.tab === "project" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.settings}</div>}
+                      {!logOpen && properties.tabs?.tab === "security" && <div className="min-h-0 flex-1 duration-200 animate-in fade-in-0">{properties.tabs.security}</div>}
                     </div>
                   </ResizablePanel>
                   {docked && <ResizableHandle />}

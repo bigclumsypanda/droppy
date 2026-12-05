@@ -1,4 +1,4 @@
-import { FolderOpen, MessageCircle, Settings2, ShieldCheck } from "lucide-react";
+import { FolderOpen, MessageCircle, ScrollText, Settings2, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,13 +12,29 @@ const TABS = [
   { value: "security", icon: ShieldCheck },
 ] as const satisfies readonly { readonly value: ProjectTab; readonly icon: unknown }[];
 
-export function ProjectTabs(properties: { readonly tab: ProjectTab; readonly onTab: (tab: ProjectTab) => void; readonly title: string; readonly aside?: ReactNode })
+export function ProjectTabs(properties: {
+  readonly tab: ProjectTab;
+  readonly onTab: (tab: ProjectTab) => void;
+  readonly title: string;
+  readonly aside?: ReactNode;
+  readonly log?: { readonly open: boolean; readonly onToggle: () => void };
+})
 {
   const { t } = useTranslation("app");
+  const away = properties.log?.open === true;
 
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3">
-      <div role="tablist" aria-label={t("tabs.label")} className="flex items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5" data-testid="project-tabs">
+    <div className="flex shrink-0 items-center justify-between gap-3 overflow-hidden px-4 pt-3">
+      <div
+        role="tablist"
+        aria-label={t("tabs.label")}
+        className={cn(
+          "flex items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none",
+          away && "pointer-events-none -translate-x-6 opacity-0",
+        )}
+        inert={away}
+        data-testid="project-tabs"
+      >
         {TABS.map(({ value, icon: Icon }) => {
           const selected = properties.tab === value;
           const label = value === "project" ? properties.title : t(`tabs.${value}`);
@@ -42,7 +58,38 @@ export function ProjectTabs(properties: { readonly tab: ProjectTab; readonly onT
           );
         })}
       </div>
-      {properties.aside}
+      <div className="flex items-center gap-2">
+        <div className={cn("transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none", away && "pointer-events-none translate-x-6 opacity-0")} inert={away}>
+          {properties.aside}
+        </div>
+        {properties.log !== undefined && <LogButton open={away} onToggle={properties.log.onToggle} />}
+      </div>
+    </div>
+  );
+}
+
+function LogButton({ open, onToggle }: { readonly open: boolean; readonly onToggle: () => void })
+{
+  const { t } = useTranslation("editor");
+  const label = t(open ? "chatLog.hide" : "chatLog.show");
+
+  return (
+    <div className="flex items-center rounded-full border border-border/60 bg-muted/30 p-0.5">
+      <button
+        type="button"
+        aria-pressed={open}
+        aria-label={label}
+        title={label}
+        className={cn(
+          "flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          open && "bg-background text-foreground shadow-xs",
+        )}
+        onClick={onToggle}
+        data-testid="chat-log-toggle"
+      >
+        <ScrollText aria-hidden="true" className="size-3.5 shrink-0" />
+        <span>{t("chatLog.button")}</span>
+      </button>
     </div>
   );
 }
