@@ -24,13 +24,13 @@ export function ProjectTabs(properties: {
   const away = properties.log?.open === true;
 
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 overflow-hidden px-4 pt-3">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden px-4 pt-3">
       <div
         role="tablist"
         aria-label={t("tabs.label")}
         className={cn(
-          "flex items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none",
-          away && "pointer-events-none -translate-x-6 opacity-0",
+          "flex max-w-[48rem] items-center gap-0.5 rounded-full border border-border/60 bg-muted/30 p-0.5 transition-[opacity,translate,max-width] duration-300 ease-out motion-reduce:transition-none",
+          away && "pointer-events-none min-w-0 max-w-0 -translate-x-6 overflow-hidden opacity-0",
         )}
         inert={away}
         data-testid="project-tabs"
@@ -58,8 +58,14 @@ export function ProjectTabs(properties: {
           );
         })}
       </div>
-      <div className="flex items-center gap-2">
-        <div className={cn("transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none", away && "pointer-events-none translate-x-6 opacity-0")} inert={away}>
+      <div className="ml-auto flex items-center gap-2">
+        <div
+          className={cn(
+            "max-w-[48rem] transition-[opacity,translate,max-width] duration-300 ease-out motion-reduce:transition-none",
+            away && "pointer-events-none min-w-0 max-w-0 translate-x-6 overflow-hidden opacity-0",
+          )}
+          inert={away}
+        >
           {properties.aside}
         </div>
         {properties.log !== undefined && <LogButton open={away} onToggle={properties.log.onToggle} />}
@@ -74,7 +80,7 @@ function LogButton({ open, onToggle }: { readonly open: boolean; readonly onTogg
   const label = t(open ? "chatLog.hide" : "chatLog.show");
 
   return (
-    <div className="flex items-center rounded-full border border-border/60 bg-muted/30 p-0.5">
+    <div className="flex shrink-0 items-center rounded-full border border-border/60 bg-muted/30 p-0.5">
       <button
         type="button"
         aria-pressed={open}
