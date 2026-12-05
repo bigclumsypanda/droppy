@@ -68,6 +68,26 @@ describe("TurnConductor", () => {
     expect(sent.map((message) => message.text)).toEqual([TURN_STOPPED_NOTE, "go on", TURN_STOPPED_NOTE]);
   });
 
+  it("tells the next stop again when the user wrote while the agent answered the last one", async () => {
+    const { turns, sent } = conductor("conductor-stop-written-meanwhile");
+
+    await turns.signal({ kind: "stop" });
+    await turns.signal({ kind: "message", from: "composer" }, { text: "now go on", attachments: [] });
+    await turns.signal({ kind: "stop" });
+
+    expect(sent.map((message) => message.text)).toEqual([TURN_STOPPED_NOTE, TURN_STOPPED_NOTE]);
+  });
+
+  it("keeps quiet on a second stop when only news came meanwhile", async () => {
+    const { turns, sent } = conductor("conductor-stop-news-meanwhile");
+
+    await turns.signal({ kind: "stop" });
+    await turns.signal({ kind: "message", from: "news" }, { text: "[job ended]", attachments: [], notice: true });
+    await turns.signal({ kind: "stop" });
+
+    expect(sent.map((message) => message.text)).toEqual([TURN_STOPPED_NOTE]);
+  });
+
   it("keeps the user's waiting words out of the turn that hears of the stop", async () => {
     const { turns, queue } = conductor("conductor-held");
 

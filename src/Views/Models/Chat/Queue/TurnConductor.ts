@@ -116,6 +116,10 @@ export class TurnConductor
 
     const chatId = this.parts.chatId();
 
+    if (message.notice !== true) {
+      this.toldStop = false;
+    }
+
     if (chatId === null) {
       void this.parts.send(message);
 
