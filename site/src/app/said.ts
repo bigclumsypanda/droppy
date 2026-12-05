@@ -14,7 +14,7 @@ export function drawSaidStrip(strip: HTMLElement, lines: readonly string[], key:
   strip.replaceChildren();
 
   return lines.map((text, index) => {
-    const line: SaidLine = { key: `${key}#${index}`, text, at: null };
+    const line: SaidLine = { key: `${key}#${index}`, text, spoken: text, emotion: "neutral", at: null };
     const bars = SectionWaveform.of(line);
     const section = document.createElement("div");
     const width = bars.length * 4;
