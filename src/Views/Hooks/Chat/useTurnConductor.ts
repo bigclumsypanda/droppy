@@ -56,8 +56,16 @@ export function useTurnConductor(parts: {
       yieldTools: (scope) => runner.yieldTools?.(scope),
       stopTurn: async () => {
         voice.interrupt();
-        aui.thread.cancelRun();
-        await until(() => !aui.thread.getState().isRunning);
+
+        if (runner.abort !== undefined) {
+          runner.abort();
+          await until(() => !aui.thread.getState().isRunning);
+        }
+
+        if (aui.thread.getState().isRunning) {
+          aui.thread.cancelRun();
+          await until(() => !aui.thread.getState().isRunning);
+        }
       },
       openNewChat: async () => {
         const before = aui.threads.getState().mainThreadId;

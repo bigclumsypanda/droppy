@@ -1,7 +1,7 @@
 import type { AgentTool, StreamFn } from "@earendil-works/pi-agent-core";
 import { createModels } from "@earendil-works/pi-ai";
 import { fauxAssistantMessage, fauxProvider, fauxText, fauxThinking, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { PiAgentRunEvent } from "@/Application/Agents/Pi/Interfaces/PiAgentRunEvent";
 import type { PiAgentRunRequest } from "@/Application/Agents/Pi/Interfaces/PiAgentRunRequest";
@@ -110,21 +110,21 @@ describe("PiAgentEngine", () => {
     expect(replay?.type === "replay" ? replay.replay.messages.map((message) => message["role"]) : []).toEqual(["user", "assistant", "toolResult", "assistant"]);
   });
 
-  it("can show the remaining file when the provider puts its announcement in a separate step", async () => {
+  it("goes on after a step that only spoke or spoke and showed: the run ends when the model calls nothing", async () => {
     const executed: string[] = [];
-    const goesOn = (onlySaid: boolean): string | null => onlySaid ? "Show the remaining file now." : null;
 
     const harness = createHarness([
-      fauxAssistantMessage(fauxToolCall("show_file", { value: "first.mp3" })),
-      fauxAssistantMessage(fauxToolCall("say", { value: "I'll show the other file." })),
-      fauxAssistantMessage(fauxToolCall("show_file", { value: "second.mp3" })),
+      fauxAssistantMessage([fauxToolCall("say", { value: "Here is the plan, now I start." }), fauxToolCall("show_markdown", { value: "plan" })]),
+      fauxAssistantMessage(fauxToolCall("say", { value: "The board is clear, putting the facts up." })),
+      fauxAssistantMessage(fauxToolCall("say", { value: "Still on it." })),
+      fauxAssistantMessage(fauxToolCall("show_markdown", { value: "facts" })),
       fauxAssistantMessage(""),
-    ], { tools: [textTool("say", () => executed.push("say")), textTool("show_file", () => executed.push("show_file"))] });
+    ], { tools: [textTool("say", () => executed.push("say")), textTool("show_markdown", () => executed.push("show"))] });
 
-    const events = await harness.run({ goesOn });
+    const events = await harness.run();
 
-    expect(executed).toEqual(["show_file", "say", "show_file"]);
-    expect(events.at(-1)).toMatchObject({ type: "completed", toolCalls: 3 });
+    expect(executed).toEqual(["say", "show", "say", "say", "show"]);
+    expect(events.at(-1)).toMatchObject({ type: "completed", outcome: "completed", steps: 5, toolCalls: 5 });
   });
 
   it("ends quietly when the provider replies with nothing after tools: only say is heard, so no written summary is asked for", async () => {
@@ -159,7 +159,7 @@ describe("PiAgentEngine", () => {
     expect(events.at(-1)).toMatchObject({ type: "completed", text: "recovered" });
   });
 
-  it("hints on a repeated failing call and stops the run on the third identical failure", async () => {
+  it("hints on a repeated failing call and leaves it to the model to change course", async () => {
     const failing: AgentTool = {
       name: "explode",
       label: "explode",
@@ -169,15 +169,14 @@ describe("PiAgentEngine", () => {
     };
 
     const repeated = fauxAssistantMessage(fauxToolCall("explode", { value: 0 }));
-    const harness = createHarness([repeated, repeated, repeated, fauxAssistantMessage("never reached")], { tools: [failing] });
+    const harness = createHarness([repeated, repeated, repeated, fauxAssistantMessage("changed course")], { tools: [failing] });
     const events = await harness.run();
     const errors = events.filter((event): event is Extract<PiAgentRunEvent, { type: "tool-end" }> => event.type === "tool-end");
 
     expect(errors).toHaveLength(3);
     expect(errors[0]?.output ?? "").not.toContain("already made this exact call");
     expect(errors[1]?.output ?? "").toContain("already made this exact call");
-    expect(events.at(-1)).toMatchObject({ type: "completed", outcome: "step-limit", steps: 3 });
-    expect(events.at(-1)).toHaveProperty("stopMessage");
+    expect(events.at(-1)).toMatchObject({ type: "completed", outcome: "completed", text: "changed course", steps: 4 });
   });
 
   it("does not stop when a failing call changes its arguments", async () => {
@@ -272,6 +271,166 @@ describe("PiAgentEngine", () => {
     controller.abort();
     await running;
 
+    expect(events.at(-1)).toMatchObject({ type: "cancelled" });
+  });
+
+  describe("when the provider fails for a moment", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("waits and goes on from the last step, as pi does, keeping what was done", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const executed: string[] = [];
+
+      const harness = createHarness([
+        fauxAssistantMessage(fauxToolCall("read_x", { value: "a" })),
+        fauxAssistantMessage("", { stopReason: "error", errorMessage: "API error (503): The backend is temporarily overloaded" }),
+        fauxAssistantMessage("finished"),
+      ], { tools: [textTool("read_x", () => executed.push("read"))] });
+
+      const events: PiAgentRunEvent[] = [];
+
+      const running = (async () => {
+        for await (const event of harness.iterate()) {
+          events.push(event);
+        }
+      })();
+
+      await vi.advanceTimersByTimeAsync(2_500);
+      await running;
+
+      expect(executed).toEqual(["read"]);
+      expect(events.filter((event) => event.type === "started")).toHaveLength(1);
+      expect(events.at(-1)).toMatchObject({ type: "completed", text: "finished" });
+
+      const replay = events.find((event) => event.type === "replay");
+
+      expect(replay?.type === "replay" ? replay.replay.messages.map((message) => message["role"]) : []).toEqual(["user", "assistant", "toolResult", "assistant"]);
+      expect(JSON.stringify(replay)).not.toContain("overloaded");
+    });
+
+    it("drops a reply that broke off mid-stream, names the calls it left unfinished and goes on", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const executed: string[] = [];
+
+      const harness = createHarness([
+        fauxAssistantMessage([fauxText("Let me look"), fauxToolCall("read_x", { value: "half" })], { stopReason: "error", errorMessage: "provider response stream was interrupted: connection reset" }),
+        fauxAssistantMessage(fauxToolCall("read_x", { value: "whole" })),
+        fauxAssistantMessage("done"),
+      ], { tools: [textTool("read_x", () => executed.push("read"))] });
+
+      const events: PiAgentRunEvent[] = [];
+
+      const running = (async () => {
+        for await (const event of harness.iterate()) {
+          events.push(event);
+        }
+      })();
+
+      await vi.advanceTimersByTimeAsync(2_500);
+      await running;
+
+      const retrying = events.find((event) => event.type === "retrying");
+
+      expect(executed).toEqual(["read"]);
+      expect(retrying?.type === "retrying" ? retrying.calls.map((call) => call.toolName) : []).toEqual(["read_x"]);
+      const last = events.at(-1);
+
+      expect(last?.type === "completed" && last.text.endsWith("done")).toBe(true);
+
+      const replay = events.find((event) => event.type === "replay");
+
+      expect(JSON.stringify(replay)).not.toContain("half");
+    });
+
+    it("gives up after three tries and reports the error", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const overloaded = fauxAssistantMessage("", { stopReason: "error", errorMessage: "429 Too Many Requests" });
+      const harness = createHarness([overloaded, overloaded, overloaded, overloaded, fauxAssistantMessage("never")]);
+      const events: PiAgentRunEvent[] = [];
+
+      const running = (async () => {
+        for await (const event of harness.iterate()) {
+          events.push(event);
+        }
+      })();
+
+      await vi.advanceTimersByTimeAsync(20_000);
+      await running;
+
+      expect(events.at(-1)).toMatchObject({ type: "error", message: "429 Too Many Requests" });
+    });
+
+    it("does not try again an error that would fail the same way", async () => {
+      const harness = createHarness([fauxAssistantMessage("", { stopReason: "error", errorMessage: "insufficient_quota: billing" }), fauxAssistantMessage("never")]);
+      const events = await harness.run();
+
+      expect(events.at(-1)).toMatchObject({ type: "error" });
+    });
+
+    it("stops waiting when the user stops the turn", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const harness = createHarness([fauxAssistantMessage("", { stopReason: "error", errorMessage: "fetch failed: connection reset" }), fauxAssistantMessage("never")]);
+      const controller = new AbortController();
+      const events: PiAgentRunEvent[] = [];
+
+      const running = (async () => {
+        for await (const event of harness.iterate({ abortSignal: controller.signal })) {
+          events.push(event);
+        }
+      })();
+
+      await vi.advanceTimersByTimeAsync(500);
+      controller.abort();
+      await running;
+
+      expect(events.at(-1)).toMatchObject({ type: "cancelled" });
+    });
+  });
+
+  it("keeps a stopped turn for later turns as the model saw it, the unfinished call included", async () => {
+    let markStarted: () => void = () => undefined;
+
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+
+    const pendingTool: AgentTool = {
+      name: "slow",
+      label: "slow",
+      description: "waits until aborted",
+      parameters: { type: "object", properties: {} },
+      execute: (_id, _params, signal) => {
+        markStarted();
+
+        return new Promise((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(new Error("stopped by the user")), { once: true });
+        });
+      },
+    };
+
+    const harness = createHarness([fauxAssistantMessage(fauxToolCall("slow", {})), fauxAssistantMessage("never")], { tools: [pendingTool] });
+    const controller = new AbortController();
+    const events: PiAgentRunEvent[] = [];
+
+    const running = (async () => {
+      for await (const event of harness.iterate({ abortSignal: controller.signal })) {
+        events.push(event);
+      }
+    })();
+
+    await started;
+    controller.abort();
+    await running;
+
+    const replay = events.find((event) => event.type === "replay");
+
+    const kept = replay?.type === "replay" ? replay.replay.messages : [];
+
+    expect(kept.map((message) => message["role"])).toEqual(["user", "assistant", "toolResult", "assistant"]);
+    expect(JSON.stringify(kept[2])).toContain("stopped by the user");
+    expect(kept[3]?.["stopReason"]).toBe("aborted");
     expect(events.at(-1)).toMatchObject({ type: "cancelled" });
   });
 });

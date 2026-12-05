@@ -13,6 +13,7 @@ export interface ChatTurnRunner
   readonly runTurn: (request: DocumentChatTurnRequest) => Promise<DocumentChatTurnOutcome>;
   /** Ends the active turn as interrupted, not stopped (the user's new message cut in). */
   readonly interrupt?: () => void;
+  readonly abort?: () => void;
   /** Calls under way of a kind give way to the user's message, which the turn takes right after them. */
   readonly yieldTools?: (scope: ToolYield) => void;
   readonly controlling?: () => boolean;

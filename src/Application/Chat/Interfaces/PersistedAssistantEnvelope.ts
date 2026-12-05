@@ -26,6 +26,6 @@ export interface PersistedAssistantEnvelope
   readonly errorCode: string | null;
   readonly retryable: boolean;
   readonly usage?: ChatTokenUsage | null;
-  /** Absent for older rows or when the turn did not end normally. */
+  /** Absent for older rows, a turn too large or one the model never answered. */
   readonly replay?: AgentTurnReplay | null;
 }

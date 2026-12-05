@@ -37,8 +37,6 @@ export type PiAgentRunEvent =
     readonly steps: number;
     readonly toolCalls: number;
     readonly truncated: boolean;
-    /** Why a loop guard stopped the run early. */
-    readonly stopMessage?: string;
     /** Uncached + cached input of the final request. */
     readonly inputTokens?: number;
     readonly outputTokens?: number;
@@ -50,7 +48,10 @@ export type PiAgentRunEvent =
     readonly messages: readonly SteeredMessage[];
   }
   | {
-    /** Only a turn that ended normally. */
+    readonly type: "retrying";
+    readonly calls: readonly { readonly toolCallId: string; readonly toolName: string }[];
+  }
+  | {
     readonly type: "replay";
     readonly replay: AgentTurnReplay;
   }

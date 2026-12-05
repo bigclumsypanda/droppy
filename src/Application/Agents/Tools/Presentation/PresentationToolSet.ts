@@ -12,8 +12,7 @@ import { WhiteboardBlockToolSet } from "./WhiteboardBlockToolSet";
 import { WhiteboardFileToolSet } from "./WhiteboardFileToolSet";
 
 /**
- * A step that speaks and only shows ends the turn (`PiPresentationTurnEnd`); a choice is never waited on: the user's
- * pick arrives as the next message. Added by the chat runner (they need the chat's whiteboard), never `AgentToolSetFactory`.
+ * A choice is never waited on: the user's pick arrives as the next message. Added by the chat runner (they need the chat's whiteboard), never `AgentToolSetFactory`.
  */
 export class PresentationToolSet
 {

@@ -1,5 +1,5 @@
 import { WATCH_SCREEN_TOOL } from "@/Application/Agents/Config/AgentToolNames";
-import { OBSERVER_CONFIG, OBSERVER_NOTE, OBSERVER_NUDGE, OBSERVER_UNHEARD } from "@/Application/Agents/Config/ObserverConfig";
+import { OBSERVER_CONFIG, OBSERVER_NOTE, OBSERVER_UNHEARD } from "@/Application/Agents/Config/ObserverConfig";
 import { PRESENTATION_TOOL_NAMES, SAY_TOOL } from "@/Application/Agents/Config/PresentationToolConfig";
 import type { DroppyBoundTool } from "@/Application/Agents/Interfaces/DroppyBoundTool";
 import type { ObserverNews } from "@/Application/Agents/Interfaces/ObserverNews";
@@ -111,9 +111,6 @@ export class ObserverTurn
       this.observer.announcement.requested(this.saySteps.has(event.stepNumber));
     }
   }
-
-  /** The turn goes on once instead of ending. */
-  readonly goesOn = (): string | null => (this.observer?.goesOn(this.chatId) === true ? OBSERVER_NUDGE : null);
 
   /** Text only is unheard: the agent is told so and the turn goes on. */
   readonly unheard = (): string | null => (this.observer?.goesOn(this.chatId) === true ? OBSERVER_UNHEARD : null);

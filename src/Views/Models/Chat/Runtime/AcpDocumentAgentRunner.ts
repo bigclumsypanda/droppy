@@ -39,7 +39,6 @@ import { ObserverTurn } from "./ObserverTurn";
 import { PiPromptBuilder } from "./PiPromptBuilder";
 import { ScopedMentionResolver } from "./ScopedMentionResolver";
 import { TurnContextBuilder } from "./TurnContextBuilder";
-import { WorkTurn } from "./WorkTurn";
 
 export function createAcpDocumentAgentRunner(dependencies: AcpDocumentAgentRunnerDependencies): DocumentAgentRunner
 {
@@ -144,7 +143,6 @@ export function createAcpDocumentAgentRunner(dependencies: AcpDocumentAgentRunne
         const persona = await dependencies.persona?.(request.chatId);
         const config = AgentConfigFactory.createChatAgent(persona?.name);
         observer = new ObserverTurn({ observer: dependencies.observer, chatId: request.chatId, desktop: dependencies.getWorkspaceTools?.()?.desktop });
-        const work = new WorkTurn();
         const turnTools = ChatTurnTools.assemble(dependencies, { request, scoped, runScope, resources, observer, announced: null });
         const definitions = AcpToolScope.offered(turnTools.definitions, host.agent);
         // A chat that has begun keeps every server's tools it had; a new one leaves out the servers switched off.
@@ -178,7 +176,6 @@ export function createAcpDocumentAgentRunner(dependencies: AcpDocumentAgentRunne
           }
 
           observer?.heard(event);
-          work.heard(event);
           delivered += 1;
           request.onEvent(event);
         };

@@ -42,8 +42,6 @@ export const OBSERVER_TUNING_DEFAULT: ObserverTuning = Object.freeze({
   recordSide: OBSERVER_CONFIG.recording.side,
 });
 
-export const OBSERVER_NUDGE = "Observer mode is on: go on with your work, call watch_screen to wait for the next look, or watch_screen with stop: true to end it.";
-
 export const OBSERVER_UNHEARD =
   "[The user did not hear that: only say is heard, plain text stays unspoken in the chat. Say what they should hear with say. Observer mode is on: call watch_screen to go on watching (beside the say), or watch_screen with stop: true to end it.]";
 

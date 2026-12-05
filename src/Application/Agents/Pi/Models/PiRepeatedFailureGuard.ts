@@ -1,26 +1,15 @@
 import type { AfterToolCallContext, AfterToolCallResult, AgentTurnContext } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage, ToolResultMessage } from "@earendil-works/pi-ai";
 
-import { PI_REPEATED_FAILURE_HINT_AT, PI_REPEATED_FAILURE_STOP_AT } from "../Config/PiAgentLimits";
+import { PI_REPEATED_FAILURE_HINT_AT } from "../Config/PiAgentLimits";
 
 /**
  * Executed failures get a corrective hint from the second identical failure (`afterToolCall`). Every failure, schema
- * failures included, is counted at turn end, and the run stops once one reaches the stop threshold.
+ * failures included, is counted at turn end.
  */
 export class PiRepeatedFailureGuard
 {
   private readonly failures = new Map<string, number>();
-  private stoppedOn: string | null = null;
-
-  /** User-facing reason; null when the guard did not stop the run. */
-  stopMessage(): string | null
-  {
-    if (this.stoppedOn === null) {
-      return null;
-    }
-
-    return `The assistant repeated the same failing ${this.stoppedOn} call ${PI_REPEATED_FAILURE_STOP_AT} times and was stopped. Rephrase the request or try another model.`;
-  }
 
   hint(context: AfterToolCallContext): Promise<AfterToolCallResult | undefined>
   {
@@ -44,7 +33,7 @@ export class PiRepeatedFailureGuard
     });
   }
 
-  shouldStop(context: AgentTurnContext): boolean
+  record(context: AgentTurnContext): void
   {
     for (const result of context.toolResults) {
       if (!result.isError) {
@@ -52,15 +41,8 @@ export class PiRepeatedFailureGuard
       }
 
       const key = PiRepeatedFailureGuard.key(result.toolName, PiRepeatedFailureGuard.argumentsOf(context.message, result), PiRepeatedFailureGuard.errorText(result));
-      const count = (this.failures.get(key) ?? 0) + 1;
-      this.failures.set(key, count);
-
-      if (count >= PI_REPEATED_FAILURE_STOP_AT) {
-        this.stoppedOn = result.toolName;
-      }
+      this.failures.set(key, (this.failures.get(key) ?? 0) + 1);
     }
-
-    return this.stoppedOn !== null;
   }
 
   private static argumentsOf(message: AssistantMessage, result: ToolResultMessage): unknown

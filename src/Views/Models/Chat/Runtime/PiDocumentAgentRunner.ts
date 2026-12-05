@@ -309,8 +309,6 @@ export function createPiDocumentAgentRunner(dependencies: PiDocumentAgentRunnerD
               ...(dependencies.pictures === undefined ? {} : { picturesKept: dependencies.pictures }),
               ...(config.stepLimit === null ? {} : { maxSteps: config.stepLimit }),
               abortSignal: controller.signal,
-              goesOn: (onlySaid) => observer?.goesOn() ?? work?.goesOn(onlySaid) ?? null,
-              // Likewise after a step that wrote only text: it goes on once, the agent told it went unheard.
               unheard: () => observer?.unheard() ?? work?.unheard() ?? null,
               ...(dependencies.voiceQuietSince === undefined ? {} : { quietSince: dependencies.voiceQuietSince }),
               inbox: inbox.of(request.chatId, () => observer?.spokenScreen() ?? []),

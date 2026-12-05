@@ -1,5 +1,6 @@
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
-import type { SystemMessage } from "@earendil-works/pi-ai";
+import type { Message, Model, SystemMessage } from "@earendil-works/pi-ai";
+import { transformMessages } from "@earendil-works/pi-ai/api/transform-messages";
 import { describe, expect, it } from "vitest";
 
 import { PiHistoryMapper } from "@/Application/Agents/Pi/Models/PiHistoryMapper";
@@ -33,11 +34,11 @@ describe("PiTurnReplay", () => {
     expect(PiTurnReplay.of([PROMPT, CALL, RESULT], { leading: null, droppedTurns: 0 })?.messages).toHaveLength(3);
   });
 
-  it("drops a turn whose last step has a call without its result", () => {
+  it("keeps a stopped turn too, as the model saw it: the call left open and the cut-off reply", () => {
     const twoCalls = reply("toolUse", [{ type: "toolCall", id: "c1", name: "listen", arguments: {} }, { type: "toolCall", id: "c2", name: "say", arguments: {} }]);
 
-    expect(PiTurnReplay.of([PROMPT, twoCalls, RESULT], { leading: null, droppedTurns: 0 })).toBeNull();
-    expect(PiTurnReplay.of([PROMPT, CALL], { leading: null, droppedTurns: 0 })).toBeNull();
+    expect(PiTurnReplay.of([PROMPT, twoCalls, RESULT], { leading: null, droppedTurns: 0 })?.messages).toHaveLength(3);
+    expect(PiTurnReplay.of([PROMPT, CALL, RESULT, reply("aborted", [])], { leading: null, droppedTurns: 0 })?.messages).toHaveLength(4);
   });
 
   it("keeps a turn byte for byte as the model saw it — its system update, reasoning and pictures — and plays it back as those messages", () => {
@@ -57,8 +58,17 @@ describe("PiTurnReplay", () => {
     expect(PiTurnReplay.of([PROMPT, DONE], { leading, droppedTurns: 0 })?.leading).toEqual(leading);
   });
 
-  it("keeps no turn that was stopped or ended on an open tool call", () => {
-    expect(PiTurnReplay.of([PROMPT, CALL], { leading: null, droppedTurns: 0 })).toBeNull();
-    expect(PiTurnReplay.of([PROMPT, CALL, RESULT, reply("aborted", [])], { leading: null, droppedTurns: 0 })).toBeNull();
+  it("goes back to the provider with the open call answered and the cut-off reply left out, as pi sends it", () => {
+    const replay = PiTurnReplay.of([PROMPT, CALL, reply("aborted", [{ type: "text", text: "half" }])], { leading: null, droppedTurns: 0 });
+    const model = { api: "anthropic-messages", provider: "test", id: "m", input: ["text", "image"] } as unknown as Model<"anthropic-messages">;
+    const next = { role: "user", content: [{ type: "text", text: "Why did you stop?" }], timestamp: 9 } as Message;
+    const sent = transformMessages([...PiHistoryMapper.toMessages([{ role: "turn", replay: replay ?? { messages: [] } }], {} as PiModel, () => 0), next], model);
+
+    expect(sent.map((message) => message.role)).toEqual(["user", "assistant", "toolResult", "user"]);
+    expect(sent[2]).toMatchObject({ toolCallId: "c1", isError: true });
+  });
+
+  it("keeps nothing for a turn the model never answered", () => {
+    expect(PiTurnReplay.of([PROMPT], { leading: null, droppedTurns: 0 })).toBeNull();
   });
 });

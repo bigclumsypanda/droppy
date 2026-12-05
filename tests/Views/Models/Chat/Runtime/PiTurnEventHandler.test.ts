@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PI_RETRY_DROPPED_CALL } from "@/Application/Agents/Pi/Config/PiRetryConfig";
 import type { DroppyAgentEvent } from "@/Application/Agents/Types/DroppyAgentEvent";
 import { PiTurnEventHandler } from "@/Views/Models/Chat/Runtime/PiTurnEventHandler";
 
@@ -28,6 +29,15 @@ describe("PiTurnEventHandler", () => {
     expect(handler.finalText).toBe("Hello");
     expect(handler.stepTextByStep.get(1)).toBe("Hello");
     expect(events.map((event) => event.type)).toEqual(["generation-started", "text-delta", "text-delta"]);
+  });
+
+  it("marks the calls a broken-off reply left unfinished as failed when the provider is asked again", () => {
+    const { handler, events } = fixture();
+
+    handler.handle({ type: "tool-call-delta", toolCallId: "retry-call-1", toolName: "say", input: '{"lines":[{"happy":"Half' });
+    handler.handle({ type: "retrying", calls: [{ toolCallId: "retry-call-1", toolName: "say" }] });
+
+    expect(events.at(-1)).toMatchObject({ type: "tool-validation-failed", toolCallId: "retry-call-1", toolName: "say", reason: PI_RETRY_DROPPED_CALL });
   });
 
   it("advances the current step only after a tool call is recorded", () => {

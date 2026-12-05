@@ -1,3 +1,4 @@
+import { PI_RETRY_DROPPED_CALL } from "@/Application/Agents/Pi/Config/PiRetryConfig";
 import type { PiAgentRunEvent } from "@/Application/Agents/Pi/Interfaces/PiAgentRunEvent";
 import { McpToolName } from "@/Application/Mcp/Models/McpToolName";
 
@@ -46,6 +47,20 @@ export class PiTurnEventHandler extends AgentTurnEvents
 
         return;
 
+      case "retrying":
+        for (const call of event.calls) {
+          this.dependencies.emit({
+            ...this.dependencies.base,
+            type: "tool-validation-failed",
+            stepNumber: this.currentStep(),
+            toolName: call.toolName,
+            toolCallId: call.toolCallId,
+            reason: PI_RETRY_DROPPED_CALL,
+          });
+        }
+
+        return;
+
       case "completed":
         this.outcomeValue = event.outcome;
         this.truncatedValue = event.truncated;
@@ -56,7 +71,7 @@ export class PiTurnEventHandler extends AgentTurnEvents
           toolCalls: event.toolCalls,
           ...(event.inputTokens === undefined ? {} : { inputTokens: event.inputTokens }),
           ...(event.outputTokens === undefined ? {} : { outputTokens: event.outputTokens }),
-          ...(event.outcome === "step-limit" ? { message: event.stopMessage ?? `The assistant reached its step limit (${this.dependencies.stepLimit}). Narrow the request.` } : {}),
+          ...(event.outcome === "step-limit" ? { message: `The assistant reached its step limit (${this.dependencies.stepLimit}). Narrow the request.` } : {}),
         });
 
         return;

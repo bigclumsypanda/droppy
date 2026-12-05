@@ -1,9 +1,10 @@
 import { Agent } from "@earendil-works/pi-agent-core";
 import type { AfterToolCallContext, AfterToolCallResult, AgentMessage } from "@earendil-works/pi-agent-core";
-import type { UserMessage } from "@earendil-works/pi-ai";
+import type { AssistantMessage, UserMessage } from "@earendil-works/pi-ai";
 
 import type { SteeredMessage } from "../../Interfaces/SteeredMessage";
 import { PI_PICTURES } from "../Config/PiPictureConfig";
+import { PI_RETRY } from "../Config/PiRetryConfig";
 import type { PiAgentEngine } from "../Interfaces/PiAgentEngine";
 import type { PiAgentEngineDependencies } from "../Interfaces/PiAgentEngineDependencies";
 import type { PiAgentRunEvent } from "../Interfaces/PiAgentRunEvent";
@@ -15,8 +16,8 @@ import { PiContextCompactor } from "./PiContextCompactor";
 import { PiHistoryMapper } from "./PiHistoryMapper";
 import { PiImageMapper } from "./PiImageMapper";
 import { PiPictureBudget } from "./PiPictureBudget";
-import { PiPresentationTurnEnd } from "./PiPresentationTurnEnd";
 import { PiRunEventQueue } from "./PiRunEventQueue";
+import { PiRunRetry } from "./PiRunRetry";
 import { PiRunTracker } from "./PiRunTracker";
 import { PiSilenceNudge } from "./PiSilenceNudge";
 import { PiToolPolicy } from "./PiToolPolicy";
@@ -50,6 +51,8 @@ export class PiAgentEngineFactory
         // Counted from Droppy's last word.
         const silence = new PiSilenceNudge(now, Math.random, request.quietSince);
         const unheard = new PiUnheardText(request.unheard);
+        const retry = new PiRunRetry(PI_RETRY, request.model.contextWindow);
+        let failed: AssistantMessage | null = null;
 
         // The user's setting, read at every request.
         const kept = (): number => request.picturesKept?.() ?? PI_PICTURES.keep;
@@ -95,7 +98,7 @@ export class PiAgentEngineFactory
               return undefined;
             }
 
-            // In observer mode or after work, the run goes on once, the agent told its text went unheard.
+            // In observer mode or after unspoken work, the run goes on once, the agent told its text went unheard.
             const reminder = unheard.after(turn.message);
 
             if (reminder !== null) {
@@ -104,31 +107,55 @@ export class PiAgentEngineFactory
 
             return undefined;
           },
-          afterToolCall: async (context) => {
-            const merged = PiPresentationTurnEnd.merge(context, silence.add(context, await tracker.failureGuard.hint(context)), request.goesOn);
-
-            return PiAgentEngineFactory.observed(context, merged, request.observe);
-          },
+          afterToolCall: async (context) => PiAgentEngineFactory.observed(context, silence.add(context, await tracker.failureGuard.hint(context)), request.observe),
           ...(allowedToolNames === undefined ? {} : { beforeToolCall: PiToolPolicy.createBeforeToolCall(allowedToolNames) }),
           ...(request.sessionId === undefined ? {} : { sessionId: request.sessionId }),
         });
 
-        const unsubscribe = agent.subscribe((event) => {
+        const seeded = agent.state.messages.length;
+
+        const finish = (): void => {
           // The replay comes before the run's last event, so it is kept with the reply; its older pictures are already a line, as
           // in its last request, so the next request starts with the same bytes.
-          const replay = event.type === "agent_end" ? PiTurnReplay.of(PiPictureBudget.trim([...event.messages], kept()), PiAgentEngineFactory.replayContext(request)) : null;
+          const replay = PiTurnReplay.of(PiPictureBudget.trim(agent?.state.messages.slice(seeded) ?? [], kept()), PiAgentEngineFactory.replayContext(request));
 
           if (replay !== null) {
             queue.push({ type: "replay", replay });
           }
 
-          for (const mapped of PiAgentEventMapper.map(event, tracker, request.abortSignal?.aborted === true)) {
+          for (const mapped of PiAgentEventMapper.map({ type: "agent_end", messages: [] }, tracker, request.abortSignal?.aborted === true)) {
             queue.push(mapped);
           }
 
-          if (event.type === "agent_end") {
-            queue.close();
+          queue.close();
+        };
+
+        const unsubscribe = agent.subscribe((event) => {
+          if (event.type === "agent_start" && retry.attempt > 0) {
+            return;
           }
+
+          if (event.type === "message_end" && event.message.role === "assistant") {
+            retry.succeeded(event.message);
+          }
+
+          if (event.type !== "agent_end") {
+            for (const mapped of PiAgentEventMapper.map(event, tracker, request.abortSignal?.aborted === true)) {
+              queue.push(mapped);
+            }
+
+            return;
+          }
+
+          const last = event.messages.at(-1);
+
+          if (last?.role === "assistant" && retry.due(last, request.abortSignal?.aborted === true)) {
+            failed = last;
+
+            return;
+          }
+
+          finish();
         });
 
         const onAbort = (): void => {
@@ -137,12 +164,27 @@ export class PiAgentEngineFactory
 
         request.abortSignal?.addEventListener("abort", onAbort, { once: true });
 
-        const settlement = agent
-          .prompt(PiAgentEngineFactory.promptMessages(request, now))
-          .catch((error: unknown) => {
-            queue.push(PiAgentErrorMapper.toErrorEvent(error));
-            queue.close();
-          });
+        const settlement = (async (): Promise<void> => {
+          await agent.prompt(PiAgentEngineFactory.promptMessages(request, now));
+
+          while (failed !== null) {
+            const dropped: AssistantMessage = failed;
+            failed = null;
+            agent.state.messages = agent.state.messages.filter((message) => message !== dropped);
+            queue.push({ type: "retrying", calls: dropped.content.flatMap((part) => part.type === "toolCall" ? [{ toolCallId: part.id, toolName: part.name }] : []) });
+
+            if (!await retry.wait(request.abortSignal)) {
+              finish();
+
+              return;
+            }
+
+            await agent.continue();
+          }
+        })().catch((error: unknown) => {
+          queue.push(PiAgentErrorMapper.toErrorEvent(error));
+          queue.close();
+        });
 
         try {
           for await (const event of queue) {

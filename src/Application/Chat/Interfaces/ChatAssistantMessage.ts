@@ -31,7 +31,7 @@ export interface ChatAssistantMessage
   /** Retry must not replay these. */
   readonly committedOperationIds: readonly string[];
   readonly usage?: ChatTokenUsage | null;
-  /** Replayed on later turns; null when the turn did not end normally. */
+  /** Replayed on later turns; null when it was too large or the model never answered. */
   readonly replay?: AgentTurnReplay | null;
   readonly createdAt: string;
   readonly updatedAt: string;

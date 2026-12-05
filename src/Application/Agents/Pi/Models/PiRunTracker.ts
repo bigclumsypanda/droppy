@@ -79,26 +79,20 @@ export class PiRunTracker
 
   shouldStopAfterTurn(context: AgentTurnContext): boolean
   {
-    const repeating = this.failureGuard.shouldStop(context);
+    this.failureGuard.record(context);
     // Pi calls `finishTurn` before `turn_end`, so the turn being finished is not in `stepCount` yet.
     const reached = this.stepCount + 1 >= this.maxSteps;
 
-    if (reached || repeating) {
+    if (reached) {
       this.stepLimitReached = true;
     }
 
-    return reached || repeating;
+    return reached;
   }
 
-  /** "step-limit" covers every loop guard; `stopMessage` explains a non-budget stop. */
   outcome(): "completed" | "step-limit"
   {
     return this.stepLimitReached ? "step-limit" : "completed";
-  }
-
-  stopMessage(): string | null
-  {
-    return this.failureGuard.stopMessage();
   }
 
   truncated(): boolean

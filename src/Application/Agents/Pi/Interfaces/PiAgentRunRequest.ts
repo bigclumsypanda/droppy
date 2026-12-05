@@ -36,7 +36,6 @@ export interface PiAgentRunRequest
   readonly compactNow?: boolean;
   readonly maxSteps?: number;
   readonly abortSignal?: AbortSignal;
-  readonly goesOn?: (onlySaid: boolean) => string | null;
   /** Asked when a step wrote only text (unheard, it would end the run): a reminder keeps it going; null lets it end. */
   readonly unheard?: () => string | null;
   /** Wall clock, ms: Droppy's last word heard or caption shown; now while it still talks. */

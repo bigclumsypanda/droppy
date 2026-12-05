@@ -179,7 +179,6 @@ export class PiAgentEventMapper
     const stopReason = tracker.stopReason();
     const usage = tracker.usage();
     const contextTokens = tracker.contextTokens();
-    const stopMessage = tracker.stopMessage();
 
     // A caller abort can surface as a provider error (when request auth resolution rejects with the abort reason) rather
     // than `aborted`: the caller's intent wins.
@@ -212,7 +211,6 @@ export class PiAgentEventMapper
       toolCalls: tracker.toolCalls,
       truncated: tracker.truncated(),
       ...(usage === null || contextTokens === null ? {} : { inputTokens: contextTokens, outputTokens: usage.output }),
-      ...(stopMessage === null ? {} : { stopMessage }),
     };
   }
 }
